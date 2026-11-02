@@ -739,9 +739,78 @@ function dl(j){
  if(!t.rv)actualTouched(t.m);S.t.splice(j,1);st.drafts={};save();go();
 }
 function restoreSuppressedPlaid(id){if(!confirm('Allow this bank transaction to import again on the next sync?'))return;const hit=S.suppressedPlaid?.[id];if(!hit)return;for(const k of Object.keys(S.suppressedPlaid))if(S.suppressedPlaid[k]===hit||S.suppressedPlaid[k]?.postedId===id)delete S.suppressedPlaid[k];save();go();}
-function imp(file){const rd=new FileReader();rd.onload=()=>{const R=csv(rd.result),h=R[0].map(x=>x.trim().toLowerCase()),g=n=>h.findIndex(x=>x.startsWith(n));let k=0;
-R.slice(1).forEach(r=>{const a=parseFloat(r[g('amount')]);if(!a||a<0||(r[g('type')]||'').toLowerCase().includes('payment'))return;const d=r[g('transaction date')],n=(r[g('merchant')]||r[g('description')]||'').trim(),c=cat(n,r[g('category')],a);
-const dd=new Date(d),dk=isNaN(dd)?d:dd.toISOString().slice(0,10);if(S.t.some(t=>t.d==dk&&t.n==n&&Math.abs(t.a-a)<.005&&!t.sp))return;S.t.push({d:dk,m:mk(d),n,a,c:c<0?ci('Misc'):c,rv:mro(n,a)?.ok?0:1,tr:isTr(n)?1:0,pending:false});if(mro(n,a)?.ok)actualTouched(mk(d));k++});if(k)S.lastAppleImport=timestampNow();save();alert(k+' transactions imported');go()};rd.readAsText(file)}
+function parseAppleCsv(text){
+ const rows=[];let row=[],field='',quoted=false;
+ text=String(text||'').replace(/^\uFEFF/,'');
+ for(let i=0;i<text.length;i++){
+  const ch=text[i];
+  if(ch==='"'){
+   if(quoted&&text[i+1]==='"'){field+='"';i++}else quoted=!quoted;
+  }else if(ch===','&&!quoted){row.push(field);field=''}
+  else if((ch==='\n'||ch==='\r')&&!quoted){
+   if(ch==='\r'&&text[i+1]==='\n')i++;
+   row.push(field);if(row.some(v=>v.trim()))rows.push(row);row=[];field='';
+  }else field+=ch;
+ }
+ if(quoted)throw Error('CSV contains an unclosed quoted field.');
+ row.push(field);if(row.some(v=>v.trim()))rows.push(row);
+ return rows;
+}
+function appleDate(value){
+ const m=String(value||'').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+ if(!m)return null;
+ const y=+m[3],mo=+m[1],d=+m[2],dt=new Date(y,mo-1,d);
+ return dt.getFullYear()===y&&dt.getMonth()===mo-1&&dt.getDate()===d?`${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`:null;
+}
+function appleImportRows(text){
+ const rows=parseAppleCsv(text);if(rows.length<2)throw Error('CSV is empty or contains no transactions.');
+ const headers=rows[0].map(v=>v.trim().toLowerCase().replace(/^\uFEFF/,''));
+ const required=['transaction date','description','merchant','category','type','amount (usd)'];
+ const pos=Object.fromEntries(required.map(k=>[k,headers.indexOf(k)]));
+ const missing=required.filter(k=>pos[k]<0);if(missing.length)throw Error('Missing Apple Card columns: '+missing.join(', '));
+ let added=0,duplicates=0,closed=0,payments=0,invalid=0,credits=0;
+ S.t=S.t||[];
+ for(const r of rows.slice(1)){
+  const get=k=>String(r[pos[k]]??'').trim();
+  const date=appleDate(get('transaction date'));
+  const raw=get('amount (usd)').replace(/[$,]/g,'');const signed=Number(raw);
+  if(!date||raw===''||!Number.isFinite(signed)){invalid++;continue}
+  const month=mk(date),type=get('type').toLowerCase(),merchant=get('merchant')||get('description'),description=get('description');
+  // Card payments reduce a liability and cash, but must never become spending or income.
+  if(type==='payment'||get('category').toLowerCase()==='payment'){payments++;continue}
+  if(S.cm?.[month]){closed++;continue}
+  const amount=Math.abs(signed),kind=type==='credit'||signed<0?'credit':'purchase';
+  const identity=['apple-csv',date,description,merchant,kind,signed.toFixed(2)].join('|').toLowerCase();
+  // Preserve distinct same-day Apple purchases; identical CSV lines are intentionally deduplicated.
+  const existing=S.t.some(t=>t.appleImportKey===identity||
+   (!t.appleImportKey&&t.d===date&&String(t.n||'').trim().toLowerCase()===merchant.toLowerCase()&&Math.abs(Math.abs(+t.a||0)-amount)<.005&&Math.sign(Number(t.signed??t.a))===Math.sign(signed)));
+  if(existing){duplicates++;continue}
+  const suggested=cat(merchant,get('category'),amount);
+  const rule=mro(merchant,amount,'',signed);
+  const c=suggested>=0?suggested:ci('Misc');
+  if(kind==='credit')credits++;
+  S.t.push({d:date,m:month,n:merchant,a:amount,signed,c:c>=0?c:0,rv:rule?.ok?0:1,
+   tr:0,pending:false,manual:1,source:'apple_csv',ac:'Apple Card',
+   appleImportKey:identity,bankDate:date,originalDescription:description,appleType:type});
+  if(rule?.ok)actualTouched(month);
+  added++;
+ }
+ if(added){S.lastAppleImport=timestampNow();save();go()}
+ return {added,duplicates,closed,payments,invalid,credits};
+}
+function imp(file){
+ if(!file)return;
+ const rd=new FileReader();
+ rd.onerror=()=>alert('Unable to read the Apple Card CSV. Please try again.');
+ rd.onload=()=>{
+  try{
+   const result=appleImportRows(rd.result);
+   alert(`Apple Card import complete: ${result.added} added (${result.credits} credits), ${result.duplicates} duplicates skipped, ${result.payments} card payments excluded, ${result.closed} closed-month transactions skipped, ${result.invalid} invalid rows.`);
+  }catch(err){alert('Apple Card import failed: '+(err?.message||err));console.error('Apple Card CSV import',err)}
+  finally{const input=document.getElementById('csvf');if(input)input.value=''}
+ };
+ rd.readAsText(file);
+}
 function categoryPanel(i){
  const mm=st.m,c=D.c[i],a=A(mm)[i],b=B(mm)[i],entries=S.t.filter(t=>t.m===mm&&t.c===i&&!t.rv&&(!t.pending||t.manuallyConfirmed)&&!t.ig&&(!t.tr||t.countTransfer));
  openPanel(c[0],`<div class="row"><span>Reviewed actual</span><b>${$2(a)}</b></div><div class="row"><span>Budget</span><b>${$2(b)}</b></div><div class="sec">Transactions</div>${entries.sort((x,y)=>y.d.localeCompare(x.d)).map(t=>`<div class="row"><span><b>${escHtml(tidy(t.n))}</b><br><span class="mu">${escHtml(t.d)} · ${escHtml(t.ac||'Manual')}</span></span><b>${$2(t.tr?savingsEffect(t,i):signedCategoryAmount(t))}</b></div>`).join('')||'<p class="mu">No matching reviewed transaction details in app history. Older spreadsheet actuals may not have individual transaction records.</p>'}`);
