@@ -1,5 +1,5 @@
-// The Budg V13 — network-first for live financial data; safe offline shell fallback.
-const CACHE='the-budg-v13-apple-hotfix-20261102';
+// The Budg V14 — network-first for live financial data; safe offline shell fallback.
+const CACHE='the-budg-v14-production-20261111';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
