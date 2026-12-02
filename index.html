@@ -302,6 +302,53 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .v14-rule-match .row{font-size:12px}
 @media(max-width:410px){.v14-inline{grid-template-columns:minmax(0,1fr) minmax(120px,1.06fr)}.v14-review-card{padding:12px}.v14-review-actions{gap:5px}.v14-review-actions .smallbtn{font-size:11px;padding:0 8px}.v14-budget-table td{min-width:116px}}
 @media(prefers-reduced-motion:reduce){.v14-review-card,.sync-pill,.v14-sync-mark,.analysis-card,details,.v14-review-actions button{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* V15: consistent card rhythm, readable summaries, text-only financial warnings. */
+:root{--v15-gap:14px}
+.v13-stack{display:block;margin:0!important;padding:0!important}
+.v13-stack>.card{margin:0!important}
+.v13-stack+.v13-stack{margin-top:var(--v15-gap)!important}
+.card{margin-top:var(--v15-gap);margin-bottom:var(--v15-gap)}
+.tiles,.analysis-grid,.v12-pair{gap:var(--v15-gap)}
+.trend-kpis{gap:11px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.trend-kpis .kpi-label{font-size:12px!important;line-height:1.4;min-height:34px}
+.trend-kpis b{font-size:clamp(16px,2vw,20px)!important;line-height:1.25;overflow-wrap:anywhere}
+.trend-kpis .analysis-desc{font-size:12px!important;line-height:1.35}
+@media(max-width:410px){.trend-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.trend-kpis>div:last-child{grid-column:1/-1}.trend-kpis .kpi-label{min-height:0}}
+.v15-txn-right{display:flex;align-items:start;gap:6px;min-width:0}
+.v15-delete{width:30px;height:30px;min-width:30px;padding:4px;border:1px solid transparent;border-radius:8px;background:none;color:var(--mu);display:inline-grid;place-items:center}
+.v15-delete:hover{color:var(--red);background:var(--fld);border-color:var(--ln)}
+.v15-delete:disabled{opacity:.35}
+.v15-split-details{margin:8px 0 12px;padding:10px 0;border-top:1px solid var(--ln)}
+.v15-split-details>summary{font-size:13px;font-weight:750;cursor:pointer;margin-bottom:10px}
+.v15-split-line{display:grid;grid-template-columns:minmax(0,1fr) minmax(82px,104px) 32px;gap:7px;align-items:center;margin:7px 0}
+.v15-split-line select,.v15-split-line input{width:100%;min-width:0;height:38px;font-size:13px}
+.v15-remove-split{width:32px;height:36px;min-width:0;padding:0;font-size:20px}
+.v15-refund-toolbar{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin:10px 0}
+.v15-refund-item{display:grid;grid-template-columns:22px minmax(0,1fr) auto 29px;gap:9px;align-items:center;padding:11px 0;border-top:1px solid var(--ln)}
+.v15-refund-item>input{width:19px;height:19px;margin:0}
+.v15-refund-info{min-width:0;overflow-wrap:anywhere}
+.v15-refund-info b{font-size:13px}
+.v15-refund-item>b{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.v15-refund-actions{position:relative}
+.v15-refund-actions>summary{width:29px;height:30px;display:grid;place-items:center;cursor:pointer;list-style:none;font-size:22px;line-height:1;border-radius:8px}
+.v15-refund-actions>summary::-webkit-details-marker{display:none}
+.v15-refund-actions>button{position:absolute;right:0;top:31px;min-width:100px;background:var(--card);border:1px solid var(--ln);z-index:8}
+.v15-settlement-history{border-top:1px solid var(--ln);padding-top:10px;margin-top:8px}
+.v15-settlement-history>summary{font-size:12px;cursor:pointer;color:var(--mu);list-style:none!important;display:block}
+.v15-settlement-history>summary::-webkit-details-marker{display:none!important}
+.overview-table td.critical,.overview-table td.caution,.overview-table tr.v12-neutral td.critical,.overview-table tr.v12-assets td.caution{background:inherit!important}
+.overview-table td.critical{color:var(--red)!important;font-weight:800}
+.overview-table td.caution{color:var(--warn)!important;font-weight:800}
+.overview-table tr.v14-separator>th,.overview-table tr.v14-separator>td{border-top:3px solid var(--ln)!important}
+nav .tabs{margin-inline:auto;grid-template-columns:repeat(5,minmax(0,1fr));max-width:780px}
+
+
+.v15-account-details{margin:13px 0;border-top:1px solid var(--ln);padding-top:10px}
+.v15-account-details>summary{font-size:14px;font-weight:750;cursor:pointer}
+.v15-close-account{display:grid;grid-template-columns:minmax(0,1fr) 118px;gap:9px;align-items:center;margin:7px 0}
+.v15-close-account input{width:100%;min-width:0;font-size:14px}
+.v15-close-account label{overflow-wrap:anywhere;font-size:12px}
 </style></head><body><main id="m"></main><nav id="n"></nav><div id="panelHost"></div>
 <script>
 
@@ -442,18 +489,10 @@ async function push(){
  catch(e){setSync('Not synced · retry','bad');return false}
 }
 function setSync(s,k='ok'){SYNC_TEXT=s;SYNC_KIND=k;syncUi()}
-function syncUi(){const e=document.getElementById('sync-status');if(e){e.className='sync-pill '+(SYNC_KIND||'');e.textContent=SYNC_TEXT}}
 const save=()=>{S.u=new Date().toISOString();try{localStorage.setItem('dc',JSON.stringify({D,S}))}catch(e){}setSync('Saved locally · syncing…','busy');clearTimeout(tmr);tmr=setTimeout(push,1200)};
 const mk=d=>{const x=typeof d=='string'&&/^\d{4}-\d\d-\d\d/.test(d)?new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)):new Date(d);return isNaN(x)?st.m:x.toLocaleString('en',{month:'short'})+'-'+String(x.getFullYear()).slice(2)};
 const ci=nm=>D.c.findIndex(c=>c[0].toLowerCase().includes(nm.toLowerCase()));
 // Reviewed actual amounts are category-signed; a card refund/deposit reduces an expense.
-function signedCategoryAmount(t){
- const type=D.c[t.c]?.[1];if(!type)return 0;
- const raw=Number.isFinite(+t.signed)&&t.signed!==null&&t.signed!==undefined?+t.signed:+t.a;
- if(type==='i')return -raw;
- if(type==='s')return raw;
- return raw;
-}
 function savingsCategoryForDestination(dest){
  const d=String(dest??'');
  if(d==='ira'||d==='taxable'||d==='62'||d.startsWith('invest:'))return ci('Sofi Investments');
@@ -490,19 +529,13 @@ const good=c=>c[3]||c[1]=='s'?1:-1;
 const timestampNow=()=>new Date().toISOString();
 function actualTouched(m){S.actualChangeAt=S.actualChangeAt||{};S.actualChangeAt[m]=timestampNow()}
 function netColor(n){const r=Math.max(0,Math.min(1,Math.abs(n)/1000));if(r===0)return 'var(--tx)';const light=48-(r*11);return `hsl(${n>0?145:5},${Math.round(18+r*48)}%,${THEME==='dark'?Math.round(75-r*20):Math.round(light)}%)`}
-function openPanel(title,content){document.getElementById('panelHost').innerHTML=`<div class="panel-back" onclick="if(event.target===this)closePanel()"><div class="panel" role="dialog" aria-modal="true" aria-label="${escAttr(title)}"><div class="handle"></div><div class="action-top"><h2>${escHtml(title)}</h2><button class="smallbtn" onclick="closePanel()" aria-label="Close panel">✕</button></div><div id="panelContent">${content}</div></div></div>`}
-function closePanel(){document.getElementById('panelHost').innerHTML='';st.v14SplitInitialJSON=null}
+function closePanel(){document.getElementById('panelHost').innerHTML='';st.v14SplitInitialJSON=null;st.v15SplitKind=null}
 const effectiveAccounts=()=>[
  ...(D.accounts||[]).map(a=>{const e=S.accountEdits?.[a.id]||{};return {...a,source:'plaid',displayName:e.name||a.name,effective:e.override!==undefined&&e.override!==null?+e.override:a.balance,override:e.override!==undefined&&e.override!==null,reported:a.balance}}),
  ...(S.manualAccounts||[]).map(a=>({...a,source:'manual',displayName:a.name,effective:+a.balance,reported:null,updated:a.updated||'',status:'manual'}))
 ];
 const validRows=[[61,'401(k)'],[62,'SoFi investments'],[66,'SoFi checking'],[67,'Available savings'],[68,'Emergency savings'],[69,'Baby fund'],[70,'House fund'],[71,'CPA fund'],[72,'Other accounts'],[82,'Debt to Kelly'],[83,'Debt to Laine'],[84,'Student loan'],[85,'Credit cards']];
 const rowPicker=(id,selected)=>`<select id="accountRow" style="width:100%"><option value="">Not mapped</option>${validRows.map(([n,label])=>`<option value="${n}" ${n===+selected?'selected':''}>Row ${n} · ${escHtml(label)}</option>`).join('')}</select>`;
-function accountKind(a){const row=+(S.rowmap||{})[a.id],name=(a.displayName||'').toLowerCase();if(row===85||/card|credit/.test(name))return 'Credit Cards';if([82,83,84].includes(row)||/debt|loan/.test(name))return 'Debt';if(row===61||row===62||/401|ira|invest|brokerage/.test(name))return 'Investments';if([66,67,68,69,70,71,72].includes(row)||/checking|saving|cash|fund/.test(name))return 'Cash & Savings';return 'Other Assets'}
-function v11GroupedAccountsHtml(rows){const groups=['Cash & Savings','Investments','Credit Cards','Debt','Other Assets'];return groups.map(g=>{const list=rows.filter(a=>accountKind(a)===g);if(!list.length)return '';
- const total=list.reduce((v,a)=>v+(+a.effective||0),0),nested=list.filter(a=>/emergency|baby fund|house fund|cpa fund/i.test(a.displayName)),primary=list.filter(a=>!nested.includes(a));
- const make=a=>`<div class="accountrow"><div><b>${escHtml(a.displayName)}</b><div class="mu">${a.source==='manual'?'Manual':'Plaid'} · ${S.rowmap?.[a.id]?'Row '+S.rowmap[a.id]:'Not mapped'}</div></div><div style="text-align:right"><b>${$2(a.effective||0)}</b>${a.override?`<div class="mu">Plaid: ${$2(a.reported||0)}</div>`:''}</div><button class="smallbtn" onclick="editAccount('${encodeURIComponent(a.id)}')">Edit</button></div>`;
- return `<details class="account-group kind-${g.toLowerCase().replace(/[^a-z]+/g,'-')}" ${st.openGroups[g]?'open':''}><summary onclick="st.openGroups['${g}']=!this.parentNode.open"><b>${g}</b><strong>${$2(total)}</strong></summary>${primary.map(make).join('')}${nested.length?`<details class="funds-group" ${st.openGroups[g+' funds']?'open':''} style="margin-left:16px;border-left:2px solid var(--ln);padding-left:10px"><summary onclick="st.openGroups['${g} funds']=!this.parentNode.open">Savings funds <span>${$2(nested.reduce((s,x)=>s+(x.effective||0),0))}</span></summary>${nested.map(make).join('')}</details>`:''}</details>`}).join('')}
 function accountsCard(){const rows=effectiveAccounts(),stamp=D.balanceSyncAt?new Date(D.balanceSyncAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Not recorded';
  return `<details class="card" id="accountsCard" ${st.openAccounts?'open':''}><summary onclick="st.openAccounts=!this.parentNode.open" style="cursor:pointer;font-weight:700">▤ Accounts &amp; Balances <span class="mu">· tap to expand</span></summary><div style="margin-top:14px"><div class="action-top"><div class="mu">Plaid balances + manually reconciled accounts</div><button class="p smallbtn" onclick="editAccount()">+ Add account</button></div><div class="action-top" style="margin-top:9px"><button class="smallbtn" onclick="manageAccountOrder()">⇅ Organize</button><span class="mu">Last refreshed: ${escHtml(stamp)}</span><button class="smallbtn" onclick="refresh()">↻ Refresh</button></div>${rows.length?groupedAccountsHtml(rows):''}${MAPPING_WARNINGS.filter(x=>!String(x).startsWith('This month is closed')).length?`<div class="warn r"><b>Mapping needs attention</b>${MAPPING_WARNINGS.filter(x=>!String(x).startsWith('This month is closed')).map(w=>`<div>${escHtml(w)}</div>`).join('')}</div>`:''}<div class="mu" style="margin-top:10px">Mapped balances update the current open month's Main Page cells where safe. If a SoFi Plaid account already includes its savings vaults, do not map its full combined balance and separate vault balances again.</div><details class="account-group" ${st.openGroups.recon?'open':''}><summary onclick="st.openGroups.recon=!this.parentNode.open"><b>Account reconciliation</b><span class=mu>Check mapped balances</span></summary>${reconcileCard()}</details></div></details>`}
 function editAccount(encoded){const a=encoded?effectiveAccounts().find(x=>x.id===decodeURIComponent(encoded)):null;if(encoded&&!a)return;
@@ -531,8 +564,17 @@ async function closeMonth(){const mm=st.m;if(S.cm?.[mm]||isFuture(mm))return ale
  const byRow={};if(mm===currentMonth()){effectiveAccounts().forEach(a=>{const r=Number(S.rowmap?.[a.id]);if(rows.includes(r)&&Number.isFinite(a.effective)&&(!a.updated||Date.now()-Date.parse(a.updated)<6*3600000)){byRow[r]=(byRow[r]||0)+(r>=82?-Math.abs(a.effective):a.effective);}})}
  const prior=D.balanceRows?.[mm]||{},saved=S.closeDrafts?.[mm]||{};
  const vals=rows.map(r=>{const recommended=saved[r]??(mm===currentMonth()&&byRow[r]!=null?byRow[r]:prior[r]);return `<div class="row"><label for="closeBalance${r}">${labels[r]}</label><input class="n" id="closeBalance${r}" inputmode="decimal" value="${Number.isFinite(+recommended)?+recommended:''}" aria-label="Confirm ${labels[r]}" /></div>`}).join('');
+ const mappedAccounts=effectiveAccounts().filter(a=>rows.includes(Number(S.rowmap?.[a.id])));
+ const existingSnap=S.accountBalanceHistory?.[mm]?.accounts||[];
+ const detailRows=mappedAccounts.map((account,i)=>{
+  const row=Number(S.rowmap?.[account.id]);
+  const previous=existingSnap.find(x=>x.id===account.id)?.balance;
+  const suggested=Number.isFinite(previous)?previous:mm===currentMonth()&&Number.isFinite(account.effective)?(row>=82?-Math.abs(account.effective):account.effective):null;
+  return `<div class="v15-close-account"><label for="v15CloseAccount${i}">${escHtml(account.displayName)} <small class="mu">· ${escHtml(labels[row]||'Row '+row)}</small></label><input id="v15CloseAccount${i}" type="number" step=".01" inputmode="decimal" value="${suggested==null?'':suggested}" placeholder="Nov 30 balance"></div>`;
+ }).join('');
+ const historicalBreakdown=`<details class="v15-account-details"><summary>Individual account balances · optional</summary><p class="mu">${mm===currentMonth()?'Recent balances are suggestions. Verify each.':'Enter balances as of the final day of '+mm+'. Current December balances are not backdated.'} If this breakdown is incomplete, leave it unchecked and close using verified Main Page row totals.</p>${detailRows||'<p class="mu">Map accounts in Settings to record a breakdown.</p>'}<label class="checkrow"><input id="v15VerifyAccounts" type="checkbox"><span>Save these verified individual balances for ${escHtml(mm)}</span></label></details>`;
  const a=A(mm),income=T(a);
- openPanel('Close '+mm,`<p class="mu">Preview the reviewed actuals and verify the ending balances. Only the selected Main Page column is finalized. Future Budget formulas are preserved.</p><div class="close-preview"><div class="row"><span>Actual income</span><b>${$2(income.i)}</b></div><div class="row"><span>Actual expenses</span><b>${$2(income.exp)}</b></div><div class="row"><span>Net income</span><b>${$2(income.net)}</b></div><div class="row"><span>Savings + investments</span><b>${$2(income.s)}</b></div><div class="row"><span>401(k) contributions</span><b>${$2(retirementAmounts(mm).own401)}</b></div><div class="row"><span>Roth IRA contributions</span><b>${$2(retirementAmounts(mm).ira)}</b></div></div><b>Automatically checked</b>${monthStatusHtml(summary)}<h3>Confirm balances as of ${escHtml(mm)} month-end</h3><p class="mu">${mm===currentMonth()?'Recent mapped balances are suggested when available.':'This is a past month. Current bank balances are NOT historical balances.'} Values below are suggestions only. Verify from your month-end statements; zero is valid when confirmed.</p>${vals}<label class="row"><span><b>I verified these balances represent ${escHtml(mm)} month-end</b></span><input type="checkbox" id="confirmBalances" /></label>${summary.attention.length?`<label class="row"><span>I understand the ${summary.attention.length} outstanding reconciliation item(s) will be recorded as exceptions</span><input type="checkbox" id="confirmExceptions" /></label>`:''}<button class="p" id="commitClose" style="width:100%;margin-top:12px" onclick="commitMonthClose('${mm}')">Confirm and close ${mm}</button><p class="mu">This writes a before-image to BudgCloseAudit. Review the writeback result before considering the month closed.</p>`);
+ openPanel('Close '+mm,`<p class="mu">Preview the reviewed actuals and verify the ending balances. Only the selected Main Page column is finalized. Future Budget formulas are preserved.</p><div class="close-preview"><div class="row"><span>Actual income</span><b>${$2(income.i)}</b></div><div class="row"><span>Actual expenses</span><b>${$2(income.exp)}</b></div><div class="row"><span>Net income</span><b>${$2(income.net)}</b></div><div class="row"><span>Savings + investments</span><b>${$2(income.s)}</b></div><div class="row"><span>401(k) contributions</span><b>${$2(retirementAmounts(mm).own401)}</b></div><div class="row"><span>Roth IRA contributions</span><b>${$2(retirementAmounts(mm).ira)}</b></div></div><b>Automatically checked</b>${monthStatusHtml(summary)}<h3>Confirm balances as of ${escHtml(mm)} month-end</h3><p class="mu">${mm===currentMonth()?'Recent mapped balances are suggested when available.':'This is a past month. Current bank balances are NOT historical balances.'} Values below are suggestions only. Verify from your month-end statements; zero is valid when confirmed.</p>${vals}${historicalBreakdown}<label class="row"><span><b>I verified these balances represent ${escHtml(mm)} month-end</b></span><input type="checkbox" id="confirmBalances" /></label>${summary.attention.length?`<label class="row"><span>I understand the ${summary.attention.length} outstanding reconciliation item(s) will be recorded as exceptions</span><input type="checkbox" id="confirmExceptions" /></label>`:''}<button class="p" id="commitClose" style="width:100%;margin-top:12px" onclick="commitMonthClose('${mm}')">Confirm and close ${mm}</button><p class="mu">This writes a before-image to BudgCloseAudit. Review the writeback result before considering the month closed.</p>`);
 }
 function monthCloseStatus(mm){const review=S.t.filter(t=>t.m===mm&&!t.ig&&(t.rv||(t.pending&&!t.manuallyConfirmed))).length;
  const unpaired=S.t.filter(t=>t.m===mm&&!t.rv&&!t.ig&&t.tr&&t.signed>0&&!t.pairedWith&&!t.dest).length;
@@ -553,8 +595,24 @@ async function commitMonthClose(mm){if(S.cm?.[mm]||isFuture(mm))return;
  const btn=document.getElementById('commitClose');btn.disabled=true;btn.textContent='Checking spreadsheet…';
  try{
   clearTimeout(tmr);const state=JSON.parse(JSON.stringify(S));state.u=new Date().toISOString();
-  const accountDetails=mm===currentMonth()?effectiveAccounts().map(a=>({id:a.id,name:a.displayName,row:+S.rowmap?.[a.id]||0,balance:+S.rowmap?.[a.id]>=82?-Math.abs(a.effective):+a.effective})).filter(a=>a.row&&Number.isFinite(a.balance)):[];
-  const payload={token:CFG.k,action:'closeMonthV9',month:mm,state,actuals:A(mm),balances,accountDetails,preflight:status.checks,confirmExceptions:exceptions};
+  const verifyAccountDetails=!!document.getElementById('v15VerifyAccounts')?.checked;
+  const accountDetails=[];
+  if(verifyAccountDetails){
+   const mapped=effectiveAccounts().filter(a=>rows.includes(Number(S.rowmap?.[a.id])));
+   if(!mapped.length){btn.disabled=false;return alert('Map at least one account before verifying the breakdown.');}
+   const perRow={};
+   for(let i=0;i<mapped.length;i++){
+    const account=mapped[i],input=document.getElementById('v15CloseAccount'+i),raw=input?.value.trim(),row=Number(S.rowmap[account.id]);
+    if(raw==null||raw===''||!Number.isFinite(Number(raw))){btn.disabled=false;return alert('Enter the verified month-end balance for '+account.displayName+'.');}
+    const balance=Math.round(Number(raw)*100)/100;
+    perRow[row]=(perRow[row]||0)+balance;
+    accountDetails.push({id:account.id,name:account.displayName,row,balance});
+   }
+   for(const [row,sum] of Object.entries(perRow)){
+    if(Math.abs(sum-Number(balances[row]))>.015){btn.disabled=false;return alert('Individual balances for '+(rows.includes(+row)?row:'row '+row)+' total '+$2(sum)+' but the row total is '+$2(balances[row])+'. Correct the balances or leave the individual breakdown unchecked.');}
+   }
+  }
+  const payload={token:CFG.k,action:'closeMonthV9',month:mm,state,actuals:A(mm),balances,accountDetails,verifyAccountDetails,preflight:status.checks,confirmExceptions:exceptions};
   const response=await fetch(CFG.u,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload)}),res=await response.json();
   if(!res.ok)throw Error(res.err||'Close was not confirmed by spreadsheet.');
   S=res.state;st.justClosed=null;closePanel();setSync('Month closed · spreadsheet verified','ok');await boot(true);
@@ -612,7 +670,7 @@ function trendComparison(){const m=st.m,idx=MS.indexOf(m),prev=MS[idx-1],today=n
  const all=rows.filter(t=>!t.tr||t.countTransfer);const check=D.c.map((_,i)=>all.filter(t=>t.c===i).reduce((v,t)=>v+(t.tr?savingsEffect(t,i):signedCategoryAmount(t)),0));const base=A(prev);
  const approximate= D.c.some((c,i)=>(c[1]==='i'||c[1]==='a'||c[1]==='d'||c[1]==='f')&&Math.abs((check[i]||0)-(base[i]||0))>Math.max(5,Math.abs(base[i]||0)*.05));
  const comparable=!approximate&&rows.length>0;
- if(!comparable){const past=T(A(prev)),estimated=m===currentMonth()&&!S.cm?.[m],nowValues=estimated?B(m):A(m),nowTotal=T(nowValues);const increases=D.c.map((c,i)=>({c,i,delta:(nowValues[i]||0)-(A(prev)[i]||0)})).filter(x=>'ad'.includes(x.c[1])).sort((a,b)=>b.delta-a.delta);return {ok:true,mode:estimated?'estimated':'full',inc:nowTotal.i-past.i,incPct:past.i?(nowTotal.i-past.i)/past.i*100:null,exp:nowTotal.exp-past.exp,expPct:past.exp?(nowTotal.exp-past.exp)/past.exp*100:null,worst:increases.find(x=>x.delta>0)};}
+ if(!comparable||st.chartCompare==='full'){const past=T(A(prev)),estimated=m===currentMonth()&&!S.cm?.[m],nowValues=estimated?B(m):A(m),nowTotal=T(nowValues);const increases=D.c.map((c,i)=>({c,i,delta:(nowValues[i]||0)-(A(prev)[i]||0)})).filter(x=>'ad'.includes(x.c[1])).sort((a,b)=>b.delta-a.delta);return {ok:true,mode:'full',inc:nowTotal.i-past.i,incPct:past.i?(nowTotal.i-past.i)/past.i*100:null,exp:nowTotal.exp-past.exp,expPct:past.exp?(nowTotal.exp-past.exp)/past.exp*100:null,worst:increases.find(x=>x.delta>0)};}
  const cutoff=Math.min(day,new Date(2000+ +prev.slice(-2),['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].indexOf(prev.slice(0,3))+1,0).getDate());
  const sub=D.c.map((c,i)=>all.filter(t=>t.c===i&&+t.d.slice(8,10)<=cutoff).reduce((v,t)=>v+signedCategoryAmount(t),0));const last=T(sub);
  const increases=D.c.map((c,i)=>({c,i,delta:(A(m)[i]||0)-(sub[i]||0)})).filter(x=>'ad'.includes(x.c[1])).sort((a,b)=>b.delta-a.delta);
@@ -631,8 +689,16 @@ function chartsCard(){const comp=miniChartSummary();
  const c1=`<div id="incomePanel" ${st.chartView==='trends'?'hidden':''}>${chartCompareToggle('income')}${chartRangeSlider('income')}<div id="incomeGraph">${incomeExpenseGraph()}</div></div>`;
  const c2=`<div id="trendsPanel" ${st.chartView==='trends'?'':'hidden'}><div class="row"><span class="mu">Customize categories to compare</span><button class="smallbtn" onclick="configureTrends()">Customize</button></div>${chartCompareToggle('trends')}${chartRangeSlider('trends')}<div id="trendsGraph">${trendsGraph()}</div></div>`;
  return analysisTile('charts','Income, Expenses &amp; Spending Trends',comp,buttons+c1+c2,true)}
-function changeChartCompare(kind,mode,btn){st.chartCompare=mode;document.querySelectorAll('.switch-chart').forEach(e=>e.dataset.compare=mode);btn.parentNode.querySelectorAll('button').forEach(e=>e.classList.toggle('on',e===btn));repaintChart(kind)}
-function chartCompareToggle(kind){return `<div class="seg"><button class="${st.chartCompare==='mtd'?'on':''}" onclick="changeChartCompare('${kind}','mtd',this)">Month-to-date</button><button class="${st.chartCompare==='full'?'on':''}" onclick="changeChartCompare('${kind}','full',this)">Full months</button></div><div class="mu">MTD uses comparable transaction history where complete; otherwise full-month values are shown. Future points are Budget projections.</div>`}
+
+function changeChartCompare(kind,mode,btn){
+ if(mode!=='mtd'&&mode!=='full')return;
+ st.chartCompare=mode;
+ document.querySelectorAll('.switch-chart').forEach(e=>e.dataset.compare=mode);
+ document.querySelectorAll('.seg button').forEach(e=>{if(/^(Month-to-date|Full months)$/.test(e.textContent.trim()))e.classList.toggle('on',e.textContent.trim()===(mode==='mtd'?'Month-to-date':'Full months'));});
+ repaintChart('income');repaintChart('trends');
+ const holder=document.querySelector('.trend-kpis');if(holder){const fragment=document.createElement('div');fragment.innerHTML=miniChartSummary();holder.replaceWith(fragment.firstElementChild);}
+}
+function chartCompareToggle(kind){return `<div class="seg"><button class="${st.chartCompare==='mtd'?'on':''}" onclick="changeChartCompare('${kind}','mtd',this)">Month-to-date</button><button class="${st.chartCompare==='full'?'on':''}" onclick="changeChartCompare('${kind}','full',this)">Full months</button></div><div class="mu">MTD compares matching day ranges only where complete history exists; otherwise full-month history is clearly used. Future values are Budget estimates.</div>`}
 function weeklyTile(){let h=wk().replace(/^<div class="card">/,'').replace(/<\/div>$/,'');return `<div class="card analysis-card wide week-static" data-analysis-id="week"><div class="analysis-head"><strong>This Past Week</strong></div><div class="week-wrap">${h}</div></div>`}
 function subsTotal7(){const now=new Date(),cut=new Date(now.getFullYear(),now.getMonth(),now.getDate()+7);return (S.subscriptions||[]).reduce((acc,x)=>{let due=new Date(now.getFullYear(),now.getMonth(),Math.min(+x.day||1,new Date(now.getFullYear(),now.getMonth()+1,0).getDate()));if(due<new Date(now.getFullYear(),now.getMonth(),now.getDate()))due=new Date(now.getFullYear(),now.getMonth()+1,Math.min(+x.day||1,new Date(now.getFullYear(),now.getMonth()+2,0).getDate()));if(due>=cut)return acc;return acc+subscriptionHigh(x)},0)}
 function subscriptionsTile(){return analysisTile('subscriptions','Recurring Payments',`<div class="metric">${$(subsTotal7())}</div><div class="analysis-desc">Due in the next 7 days · high end of ranges</div>`,subscriptionsCard())}
@@ -713,25 +779,13 @@ function confirmT(j){const t=S.t[j];if(t&&S.cm?.[t.m])return alert('Closed month
  }
   t.rv=0;if(t.pending){t.manuallyConfirmed=true;t.wasPendingReview=true;t.confirmedAt=t.confirmedAt||timestampNow();}
   const confirmedKind=d.kind;delete st.drafts[j];if(old!==JSON.stringify([t.c,t.tr,t.dest,t.countTransfer,t.rv])||mustConfirm)actualTouched(t.m);
- if(!t.tr){const k=v14RuleNormalized(t);S.fx=S.fx||{};const f=S.fx[k];S.fx[k]=f&&f.c===t.c?{c:t.c,n:f.n+1}:{c:t.c,n:1};v14MaybeSuggestRule(t);}
- t.kind=confirmedKind||(t.tr?'transfer':D.c[t.c]?.[1]==='i'?'income':t.signed<0?'adjustment':'expense');
+ if(!t.pairedWith){
+  const k=v14RuleNormalized(t);S.fx=S.fx||{};const f=S.fx[k];
+  S.fx[k]=f&&f.c===t.c&&String(f.dest||'')===String(t.dest||'')?{c:t.c,dest:t.dest||'',n:f.n+1}:{c:t.c,dest:t.dest||'',n:1};
+  v14MaybeSuggestRule(t);
+ }
+ t.kind=t.tr?'transfer':D.c[t.c]?.[1]==='i'?'income':'expense';
  save();go();if(st.pendingRule){const r=st.pendingRule;st.pendingRule=null;v14OpenRuleSuggestion(r);}}
-function showTransactionMemo(j){const t=S.t[j];if(!t)return;openPanel('Full transaction memo',`<div class="card" style="white-space:pre-wrap;overflow-wrap:anywhere">${escHtml(t.n||'No merchant text recorded')}</div><p class="mu">${escHtml(t.ac||'Manual')} · ${escHtml(t.d||'')}</p>`)}
-function tcard(t){
- const j=S.t.indexOf(t),draft=st.drafts[j]||{},tr=draft.tr!==undefined?draft.tr:!!t.tr,cat=draft.c!==undefined?draft.c:t.c,dest=draft.dest!==undefined?draft.dest:t.dest;
- const optsFor=D.c.map((c,i)=>`<option value="${i}" ${!tr&&i===cat?'selected':''}>${escHtml(c[0])}</option>`).join('');
- return `<div class="card" style="${t.pending?'opacity:.65':''}"><div class="action-top"><div style="min-width:0;flex:1">${st.sel?`<input type="checkbox" ${st.ss.includes(j)?'checked':''} onchange="tg(${j})" style="float:left;margin:2px 8px 0 0">`:''}<div class="mu">${dfmt(t.d)} · ${escHtml(transactionAccountName(t))}</div><button class="memo-expand" onclick="showTransactionMemo(${j})" title="See full transaction memo">${escHtml(tidy(t.n))}</button>${t.tr?' <span class="source-tag">Transfer</span>':''}${t.pending?' <span class="source-tag">Pending</span>':''}${!t.rv?' <span class="source-tag">OK</span>':''}</div><b style="font-size:18px">${t.signed!=null?(t.signed<0?'+':'−')+$2(t.a):(D.c[t.c]?.[1]==='i'?'+':'−')+$2(t.a)}</b></div>
- <select style="width:100%;margin-top:9px" onchange="setDraftCategory(${j},this.value)"><option value="transfer" ${tr?'selected':''}>Transfer (not spending)</option>${D.c.map((c,i)=>`<option value="${i}" ${!tr&&i===cat?'selected':''}>${escHtml(c[0])}</option>`).join('')}</select>
- ${tr?`<div class="setting-label">Transfer destination</div><select style="width:100%" onchange="setDraftDestination(${j},this.value)">${[...transferRows,...effectiveAccounts().filter(a=>accountKind(a)==='Credit Cards').map(a=>['cc:'+a.id,'Payment → '+a.displayName])].map(([r,n])=>`<option value="${r}" ${String(dest||'')===String(r)?'selected':''}>${escHtml(n)}</option>`).join('')}</select>${dest?`<div class="row"><span class="mu">Count outgoing transfer toward savings budget</span><input type="checkbox" ${draft.countTransfer!==undefined?draft.countTransfer?'checked':'':draft.dest!==undefined? savingsCategoryForDestination(dest)>=0?'checked':'':t.countTransfer?'checked':''} onchange="st.drafts[${j}]={...(st.drafts[${j}]||{}),countTransfer:this.checked};go()"></div>`:''}`:''}
- <div class="review-actions"><button class="p" onclick="confirmT(${j})">${t.pending&&!t.manuallyConfirmed?'Review &amp; Save':'OK'}</button><button onclick="st.sp=${j};st.spl=[{c:${t.c},a:${t.a}}];go()">Split</button><button style="color:var(--red)" onclick="dl(${j})">Delete</button></div></div>`;
-}
-function ssheet(){const t=S.t[st.sp];if(!t)return '';const total=Math.abs(txnSigned(t)),assigned=st.spl.reduce((n,x)=>n+(+x.a||0),0),left=Math.round((total-assigned)*100)/100;
- return `<div class="card"><b>Split ${escHtml(tidy(t.n))}</b><div class="mu">Budget amount ${$2(total)} · original bank amount ${$2(t.bankAmount??t.a)}</div>${st.spl.map((x,i)=>`<div class="row"><select style="flex:1" onchange="st.spl[${i}].c=+this.value">${opts(x.c)}</select><input class="n" inputmode="decimal" value="${x.a}" onchange="st.spl[${i}].a=+this.value||0;go()"></div>`).join('')}<div class="row"><span>Left to assign</span><b style="color:${Math.abs(left)<.01?'var(--grn)':'var(--red)'}">${$2(left)}</b></div><div class="g3"><button onclick="st.spl.push({c:${t.c},a:${left>0?left:0}});go()">Add line</button><button class="p" onclick="ssave()">Save split</button><button onclick="st.sp=null;go()">Cancel</button></div></div>`;}
-function ssave(){const t=S.t[st.sp];if(!t||S.cm?.[t.m])return alert('Closed months are locked.');if(t.pending&&!t.manuallyConfirmed)return alert('Review & Save this pending transaction before splitting it.');if(t.tr||t.reimbursement?.expected)return alert('Split ordinary transactions before adding a reimbursement or transfer classification.');if(t.splitGroup)return alert('This transaction is already split; edit its individual lines.');
- const total=Math.abs(txnSigned(t)),sum=st.spl.reduce((n,x)=>n+(+x.a||0),0);if(Math.abs(total-sum)>=.01||st.spl.some(x=>x.a<0||!D.c[x.c]))return alert('Split amounts must add up to '+$2(total));const [first,...others]=st.spl;if(!others.length)return alert('Add at least one additional split line.');const verified=!t.rv,sign=Math.sign(txnSigned(t)||1),group='split:'+Date.now()+':'+Math.random().toString(36).slice(2,6);
- if(t.bankAmount==null)t.bankAmount=t.a;if(!t.bankDate)t.bankDate=t.d;
- const children=others.map(x=>({...t,a:+x.a,bankAmount:null,adjustedAmount:null,c:x.c,signed:sign*(+x.a),rv:verified?0:1,sp:1,splitGroup:group,pid:undefined,pending_id:'',pairedWith:null,mirrorTransfer:false,pending:false,manuallyConfirmed:false,awaitingPosted:false,virtualSplit:true,reimbursement:undefined,reimReceiptFor:null,transferSuggestion:null}));
- t.adjustedAmount=+first.a;t.c=first.c;t.sp=1;t.splitGroup=group;t.rv=verified?0:1;S.t.push(...children);if(verified)actualTouched(t.m);st.sp=null;save();go();}
 function tg(j){const i=st.ss.indexOf(j);i<0?st.ss.push(j):st.ss.splice(i,1);const e=document.getElementById('bn');if(e)e.textContent=st.ss.length}
 function bulk(a){
  if(!st.ss.length)return;
@@ -766,7 +820,7 @@ function v11Txn(){
  const filters=`<div class="card"><input id="qs" placeholder="Search merchant, account, amount, or date" value="${escAttr(st.q)}" style="width:100%" onchange="st.q=this.value;go()"><div class="two-col" style="margin-top:9px"><select onchange="st.fa=this.value;go()"><option value="all">All accounts</option>${accs.map(a=>`<option ${a===st.fa?'selected':''} value="${escAttr(a)}">${escHtml(acf(a))}</option>`).join('')}</select><select onchange="st.fc=this.value;go()"><option value="all">All categories</option>${D.c.map((c,i)=>`<option value="${i}" ${st.fc===String(i)?'selected':''}>${escHtml(c[0])}</option>`).join('')}</select></div><div class="action-top" style="margin-top:9px"><span class="mu">${L.length} shown</span><button class="smallbtn" onclick="st.sel=!st.sel;st.ss=[];go()">${st.sel?'Done selecting':'Select multiple'}</button></div></div>`;
  const bar=st.sel?`<div class="card sticky"><div class="action-top"><b id="bn">${st.ss.length} selected</b><select id="bk">${opts(-1)}</select></div><div class="review-actions"><button class="p" onclick="bulk('c')">Set category</button><button onclick="bulk('d')">Delete</button></div><div class="mu">Bulk category changes require individual OK confirmation.</div></div>`:'';
  const chooser=`<div class="txn-sort row"><b>View</b><div class="seg"><button class="${st.txnView==='date'?'on':''}" onclick="st.txnView='date';go()">By date</button><button class="${st.txnView==='account'?'on':''}" onclick="st.txnView='account';go()">By account</button></div></div>`;
- return hd+sync+reimbursementCard()+live+add+retirementLedger(mm)+sug+(st.sp!=null?ssheet():'')+filters+bar+chooser+`<div id="result-list">${txnListing(L)||'<div class="card mu">No transactions in this view.</div>'}</div>`;
+ return hd+sync+reimbursementCard()+live+add+retirementLedger(mm)+sug+filters+bar+chooser+`<div id="result-list">${txnListing(L)||'<div class="card mu">No transactions in this view.</div>'}</div>`;
 }
 function addR(){const k=rk.value.trim();if(!k)return alert('Enter a merchant name or identifying phrase.');const lo=rlo.value.trim()===''?null:Number(rlo.value),hi=rhi.value.trim()===''?null:Number(rhi.value);if((lo!==null&&(!Number.isFinite(lo)||lo<0))||(hi!==null&&(!Number.isFinite(hi)||hi<=0))||(lo!==null&&hi!==null&&hi<=lo))return alert('Enter a valid minimum and maximum amount.');const dest=document.getElementById('rdest')?.value||'',cat=dest?savingsCategoryForDestination(dest):+rcat.value;
  S.rl.push({k:rk.value.trim().toLowerCase(),lo:rlo.value===''?'':+rlo.value,hi:rhi.value===''?'':+rhi.value,c:cat>=0?cat:+rcat.value,dest:dest||null,accountId:document.getElementById('raccount')?.value||'',ok:!dest});save();go()}
@@ -1036,7 +1090,6 @@ function reconciliationInfo(m){if(m!==currentMonth())return [];const bs=balanceS
 }
 function aiInsights(){if(!D)return '';const m=st.m,a=A(m),b=B(m),x=[];D.c.forEach((c,i)=>{if('ad'.includes(c[1])&&b[i]>0&&a[i]>b[i])x.push({name:c[0],delta:a[i]-b[i]})});x.sort((a,b)=>b.delta-a.delta);const due=effectiveAccounts().filter(v=>v.source==='manual'&&v.updated&&Date.now()-Date.parse(v.updated)>15*86400000);const tips=[];if(due.length)tips.push(`Update the manually tracked balance for ${escHtml(due[0].displayName)}.`);if(x.length)tips.push(`Review ${escHtml(x[0].name)}: ${$(x[0].delta)} over this month's budget.`);const n=T(a),p=T(b);if(estimateAvailableCurrent()!=null&&estimateAvailableCurrent()<1000)tips.push('Available Cash is below your $1,000 threshold; review upcoming payments and unrestricted cash.');const bs=balanceSheet(m),mapped=effectiveAccounts(),unmapped=mapped.filter(x=>!S.rowmap?.[x.id]);if(unmapped.length)tips.push(`${unmapped.length} account(s) are not mapped to Main Page; reconcile before closing.`);const mismatches=reconciliationInfo(m).filter(x=>Math.abs(x.diff)>1);if(mismatches.length)tips.push(`${escHtml(mismatches[0].label)} differs by ${$(Math.abs(mismatches[0].diff))} between mapped accounts and Main Page; check mapping, subtotals, and stale balances.`);if(m===currentMonth()&&monthEndEstimate(m).unallocated)tips.push('Some upcoming subscriptions are not matched to a budget category; the month-end estimate may be optimistic.');if(!cashFlow(m).coverage)tips.push('Net cash change needs cash balances for this month and the preceding month in Main Page.');const fresh=D.bankSyncAt;if(fresh&&Date.now()-Date.parse(fresh)>48*3600000)tips.push('Bank data may be stale; sync connected accounts before relying on these totals.');if(!tips.length)tips.push('Review upcoming bills and reconcile account balances before month close.');return `<div class="card" id="ai-insights"><b>✦ Financial insights</b><div class="mu">Rule-based suggestions from your app data · Budgy can explain further</div><ul style="padding-left:20px">${tips.slice(0,3).map(t=>`<li style="margin:8px 0">${t}</li>`).join('')}</ul><button class="smallbtn" onclick="openBudgy()">Ask Budgy</button></div>`}
 let budgyHistory=[];
-function openBudgy(){const p=document.getElementById('budgyPanel');p.hidden=false;document.getElementById('budgyInput').focus()}
 function closeBudgy(){document.getElementById('budgyPanel').hidden=true}
 function appendBudgy(role,message){const box=document.getElementById('budgyMessages'),el=document.createElement('div');el.className='budgy-message '+role;el.textContent=message;box.appendChild(el);box.scrollTop=box.scrollHeight;return el}
 async function sendBudgy(){const f=document.getElementById('budgyInput'),question=f.value.trim();if(!question)return;f.value='';appendBudgy('user',question);const placeholder=appendBudgy('assistant','Thinking…');const sb=document.getElementById('budgySend');sb.disabled=true;try{const m=st.m,a=A(m),b=B(m),categories=D.c.map((c,i)=>({name:c[0],type:c[1],actual:a[i]||0,budget:b[i]||0})),accountBalances=effectiveAccounts().map(t=>({name:t.displayName,balance:t.effective,kind:accountKind(t),source:t.source,updated:t.updated}));const summary={month:m,closed:!!S.cm?.[m],categories,accounts:accountBalances,subscriptions:S.subscriptions||[],netCashChange:cashFlow(m),reconciliation:reconciliationInfo(m),bankSyncAt:D.bankSyncAt||null,retirement:retirementAmounts(m),monthEndEstimate:m===currentMonth()?monthEndEstimate(m):null,tithing:{budget:tithingTarget(m),paid:tithingIndex()>=0?A(m)[tithingIndex()]:null,actualTarget:tithingTarget(m,'actual')},openPreviousMonths:MS.filter(x=>monthIndex(x)<monthIndex(currentMonth())&&!S.cm?.[x])};const res=await fetch(CFG.u,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:CFG.k,action:'budgy',question,history:budgyHistory.slice(-8),summary})});const data=await res.json();if(data.err)throw Error(data.err);placeholder.textContent=data.reply||'No reply received.';budgyHistory.push({role:'user',text:question},{role:'assistant',text:placeholder.textContent});}catch(e){placeholder.textContent='Budgy is currently unavailable. Try again shortly; you can still use the Financial Insights card.'}finally{sb.disabled=false}}
@@ -1059,12 +1112,6 @@ function v11Go(){
 // V11 core: financial planning, reimbursements, and a consistent transaction editor.
 function monthlyWorthChange(m){const i=MS.indexOf(m),p=i>0?balanceSheet(MS[i-1]).netWorth:null,n=balanceSheet(m).netWorth;if(p==null||n==null)return '<div class="mu">Prior month comparison unavailable</div>';const delta=n-p;return `<div class="mu" style="margin-left:12px;color:${delta>=0?'var(--grn)':'var(--red)'};font-weight:750">${delta>=0?'▲ +':'▼ −'}${$(Math.abs(delta))} this month</div>`;}
 function txnSigned(t){const raw=t.signed==null?(D.c[t.c]?.[1]==='i'?-Math.abs(+t.a||0):Math.abs(+t.a||0)):+t.signed;return Math.sign(raw||1)*(t.adjustedAmount!=null?Math.abs(+t.adjustedAmount):Math.abs(raw));}
-function signedCategoryAmount(t){if(t.reimReceiptFor)return 0;const kind=D.c[t.c]?.[1];if(!kind)return 0;const signed=txnSigned(t);let val=kind==='i'?-signed:signed;if('fad'.includes(kind)&&t.reimbursement?.expected&&signed>0&&reimbursementAllocatedMonth(t)===t.m)val-=Math.min(Math.max(0,+t.reimbursement.expected||0),Math.abs(signed));return val;}
-function tcard(t){const j=S.t.indexOf(t),draft=st.drafts[j]||{},tr=draft.tr!==undefined?draft.tr:!!t.tr,cat=draft.c!==undefined?draft.c:t.c,dest=draft.dest!==undefined?draft.dest:t.dest,canEdit=!S.cm?.[t.m];
- const optsFor=D.c.map((c,i)=>`<option value="${i}" ${!tr&&i===cat?'selected':''}>${escHtml(c[0])}</option>`).join('');const re=t.reimbursement,tag=re?`<span class="source-tag">Refund expected ${$2(re.expected||0)}</span>`:'';
- return `<div class="card txn-card" style="${t.pending&&!t.manuallyConfirmed?'border-style:dashed':''}"><div class="action-top"><div style="min-width:0;flex:1">${st.sel?`<input type="checkbox" ${st.ss.includes(j)?'checked':''} onchange="tg(${j})" style="float:left;margin:2px 8px 0 0">`:''}<div class="mu">${dfmt(t.d)} · ${escHtml(transactionAccountName(t))}${t.bankDate&&t.bankDate!==t.d?' · adjusted date':''}</div><button class="memo-expand" onclick="showTransactionMemo(${j})">${escHtml(tidy(t.n))}</button> ${t.tr?'<span class="source-tag">Transfer</span>':''}${t.pending?`<span class="source-tag">${t.manuallyConfirmed?'Pending · manually confirmed':'Pending'}</span>`:''}${!t.rv?'<span class="source-tag">Reviewed</span>':''}${t.adjustedAmount!=null?'<span class="source-tag">Adjusted</span>':''}${tag}</div><b class="txn-amount">${txnSigned(t)<0?'+':'−'}${$2(Math.abs(txnSigned(t)))}</b></div>
- <div class="txn-controls"><label class="setting-label">Category / transaction type</label><select aria-label="Transaction category" onchange="setDraftCategory(${j},this.value)" ${canEdit?'':'disabled'}><option value="transfer" ${tr?'selected':''}>↔ Transfer / payment</option>${optsFor}</select>${tr?`<label class="setting-label">Transfer destination</label><select onchange="setDraftDestination(${j},this.value)" ${canEdit?'':'disabled'}>${[...transferRows,...effectiveAccounts().filter(a=>accountKind(a)==='Credit Cards').map(a=>['cc:'+a.id,'Payment → '+a.displayName])].map(([id,label])=>`<option value="${escAttr(id)}" ${String(dest||'')===String(id)?'selected':''}>${escHtml(label)}</option>`).join('')}</select>${dest&&savingsCategoryForDestination(dest)>=0?`<label class="checkrow"><input type="checkbox" ${draft.countTransfer!==undefined?draft.countTransfer?'checked':'':t.countTransfer?'checked':''} onchange="st.drafts[${j}]={...(st.drafts[${j}]||{}),countTransfer:this.checked}"><span>Count toward savings budget</span></label>`:''}`:''}</div>
- <div class="review-actions"><button class="p" onclick="confirmT(${j})" ${canEdit?'':'disabled'}>${t.rv||t.pending?'Review & Save':'Save category'}</button><button onclick="editTransaction(${j})" ${canEdit?'':'disabled'}>Edit</button><button onclick="st.sp=${j};st.spl=[{c:${t.c},a:${Math.abs(txnSigned(t))}}];go()" ${canEdit?'':'disabled'}>Split</button><button style="color:var(--red)" onclick="dl(${j})" ${canEdit?'':'disabled'}>Delete</button></div></div>`;}
 function showTransactionMemo(j){const t=S.t[j];if(!t)return;openPanel('Full transaction details',`<div class="field"><label>Original bank memo</label><div class="long-memo">${escHtml(t.sourceMemo||t.n||'No source memo available')}</div></div>${t.sourceMemo&&t.n!==t.sourceMemo?`<div class="field"><label>Merchant display name</label><div class="long-memo">${escHtml(t.n)}</div></div>`:''}<div class="row"><span>Bank posting date</span><b>${escHtml(t.bankDate||t.d)}</b></div><div class="row"><span>Accounting date</span><b>${escHtml(t.d)}</b></div><div class="row"><span>Bank amount</span><b>${$2(t.bankAmount??t.a)}</b></div><div class="row"><span>Budget amount</span><b>${$2(Math.abs(txnSigned(t)))}</b></div><p class="mu">Full text is shown when provided by Plaid. Older imports may only retain their original stored merchant text; this cannot recover text that was never imported.</p>`)}
 function editTransaction(j){const t=S.t[j];if(!t||S.cm?.[t.m])return alert('Closed-month transactions cannot be edited.');const kind=D.c[t.c]?.[1],eligible=!t.tr&&'fad'.includes(kind)&&txnSigned(t)>0;
  openPanel('Edit transaction',`<div class="field"><label>Merchant / memo</label><div class="long-memo">${escHtml(t.sourceMemo||t.n||'')}</div></div><div class="field"><label>Accounting date</label><input type="date" id="editTxnDate" value="${escAttr(t.d)}"></div><div class="field"><label>Budget amount ($)</label><input type="number" id="editTxnAmount" step="0.01" min="0" value="${Math.abs(txnSigned(t))}"><div class="mu">Bank original stays ${$2(t.bankAmount??t.a)}. Use Split when dividing one purchase between categories.</div></div>${eligible?`<div class="field"><label>Expected reimbursement ($ · optional)</label><input type="number" id="editTxnReim" step="0.01" min="0" value="${t.reimbursement?.expected??0}"><div class="mu">Expected amount reduces your spending immediately. Unpaid amounts remain visible until matched or written off.</div></div><div class="field"><label>Reimbursement expense allocation date</label><input type="date" id="editReimAllocDate" value="${escAttr(t.reimbursement?.allocationDate||t.d)}"><div class="mu">Which month should receive the expense reduction? Defaults to the purchase accounting date, even if Venmo arrives later.</div></div><div class="field"><label>Who / what owes the refund? (optional)</label><input id="editTxnPayer" value="${escAttr(t.reimbursement?.payer||'')}" placeholder="Venmo, Amazon, friend…"></div>`:''}<button class="p" style="width:100%;margin-top:13px" onclick="saveTransactionEdit(${j},${eligible})">Save accounting changes</button><button style="width:100%;margin-top:8px" onclick="closePanel()">Cancel</button>`)}
@@ -1078,9 +1125,14 @@ function reimbursementAllocationAdjustment(m,i){
  .reduce((sum,t)=>sum-Math.min(Math.abs(txnSigned(t)),Math.max(0,+t.reimbursement.expected||0)),0);
 }
 function reimbursementRows(){return S.t.filter(t=>t.reimbursement&&t.reimbursement.expected>0)}
-function reimbursementOutstanding(t){const received=S.t.filter(x=>x.reimReceiptFor===refundKey(t)).reduce((n,x)=>n+Math.abs(txnSigned(x)),0);return Math.max(0,(+t.reimbursement?.expected||0)-received-(+t.reimbursement?.writtenOff||0));}
+
+function reimbursementOutstanding(t){
+ const id=refundKey(t),expected=v15Cents(t.reimbursement?.expected)||0,written=v15Cents(t.reimbursement?.writtenOff)||0;
+ const oldReceipts=S.t.filter(x=>x.reimReceiptFor===id).reduce((n,x)=>n+Math.round(Math.abs(txnSigned(x))*100),0);
+ const settled=(S.refundSettlements||[]).reduce((n,entry)=>n+(entry.allocations||[]).filter(x=>x.key===id).reduce((s,x)=>s+(v15Cents(x.amount)||0),0),0);
+ return Math.max(0,expected-written-oldReceipts-settled)/100;
+}
 function refundKey(t){return t.reimbursement?.id||(t.reimbursement.id=t.pid||'refund:'+S.t.indexOf(t)+':'+(t.d||''));}
-function reimbursementCard(){const items=reimbursementRows().filter(t=>reimbursementOutstanding(t)>.005),due=items.reduce((v,t)=>v+reimbursementOutstanding(t),0);return `<details class="card" ${st.openTiles?.reimbursements?'open':''} ontoggle="st.openTiles.reimbursements=event.currentTarget.open"><summary class="tile-summary"><div class="action-top"><b>↩ Reimbursements &amp; Refunds</b><span class="chip">${items.length} open · ${$2(due)}</span></div></summary><div class="mu" style="margin:10px 0">Expense reductions are recorded when expected; refunds are tracked here until received or written off. No required repayment date.</div>${items.map(t=>{const age=Math.max(0,Math.floor((Date.now()-Date.parse(t.reimbursement?.createdAt||t.d))/86400000)),id=encodeURIComponent(refundKey(t));return `<div class="refund-row"><div class="action-top"><div><b>${escHtml(tidy(t.n))}</b><div class="mu">${escHtml(t.reimbursement?.payer||'Refund')} · ${age} days outstanding${age>=30?' · Review':''}</div></div><b>${$2(reimbursementOutstanding(t))}</b></div><div class="review-actions"><button onclick="matchRefund('${id}')">Match deposit</button><button onclick="writeOffRefund('${id}')">Write off</button></div></div>`}).join('')||'<div class="mu" style="margin-top:8px">No outstanding reimbursements.</div>'}<div class="mu" style="margin-top:10px">Matched deposits</div>${S.t.map((x,i)=>({x,i})).filter(y=>y.x.reimReceiptFor).map(({x,i})=>`<div class="row"><span>${escHtml(tidy(x.n))} · ${escHtml(x.d)}</span><button class="smallbtn" onclick="editMatchedRefund(${i})">Edit receipt date</button></div>`).join('')||'<div class="mu">None matched.</div>'}</details>`;}
 function matchRefund(enc){const id=decodeURIComponent(enc),t=reimbursementRows().find(x=>refundKey(x)===id);if(!t)return;const remaining=reimbursementOutstanding(t);const choices=S.t.filter(x=>!x.reimReceiptFor&&x!==t&&!x.tr&&!x.pending&&!S.cm?.[x.m]&&txnSigned(x)<0).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,70);
  openPanel('Match reimbursement',`<p class="mu">${escHtml(tidy(t.n))} · Outstanding ${$2(remaining)}. Choose an incoming bank deposit. It will no longer count as additional income or a second expense reduction.</p><div class="field"><label>Incoming refund / Venmo deposit</label><select id="refundDeposit">${choices.map(x=>`<option value="${S.t.indexOf(x)}">${escHtml(x.d)} · ${escHtml(tidy(x.n))} · ${$2(Math.abs(txnSigned(x)))}</option>`).join('')}</select></div><div class="field"><label>Reimbursement receipt accounting date</label><input type="date" id="refundReceiptDate" value="${escAttr(choices[0]?.d||dk(new Date()))}"><div class="mu">Use the date cash actually arrives, not the October allocation date. The original bank date is preserved.</div></div><button class="p" style="width:100%" onclick="confirmRefundMatch('${enc}')" ${choices.length?'':'disabled'}>Match selected deposit</button>`)}
 function confirmRefundMatch(enc){const t=reimbursementRows().find(x=>refundKey(x)===decodeURIComponent(enc)),deposit=S.t[+document.getElementById('refundDeposit')?.value];if(!t||!deposit||deposit.reimReceiptFor||S.cm?.[deposit.m])return alert('Deposit is unavailable or month is locked.');const receiptDate=document.getElementById('refundReceiptDate')?.value||deposit.d,receiptMonth=mk(receiptDate);if(!/^\d{4}-\d{2}-\d{2}$/.test(receiptDate)||S.cm?.[receiptMonth])return alert('Choose a valid receipt date in an open month.');if(Math.abs(txnSigned(deposit))>reimbursementOutstanding(t)+.01)return alert('Deposit exceeds the outstanding reimbursement. Split the deposit first if it includes other money.');const oldDepositMonth=deposit.m;deposit.bankDate=deposit.bankDate||deposit.d;deposit.d=receiptDate;deposit.m=receiptMonth;deposit.budgetDate=receiptDate;deposit.reimReceiptFor=refundKey(t);deposit.rv=0;actualTouched(oldDepositMonth);actualTouched(receiptMonth);closePanel();save();go()}
@@ -1123,7 +1175,18 @@ function overviewPreset(n){const all=futureMonths(),cur=all.indexOf(planToday())
 let ovPointer=null;
 function ovIndexFromPointer(e){const track=document.getElementById('ovTrack');if(!track)return 0;const r=track.getBoundingClientRect(),n=overviewSliderMax()+1;return Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left)/Math.max(1,r.width)*(n-1))))}
 function overviewPointerDown(e){if(e.button!=null&&e.button!==0)return;const w=overviewWindow(futureMonths()),side=e.target.closest('[data-side]')?.dataset.side,active=e.target.closest('#ovActive');const startAt=ovIndexFromPointer(e),mode=side||(active?'move':Math.abs(startAt-w.start)<Math.abs(startAt-w.end)?'start':'end');ovPointer={id:e.pointerId,at:startAt,mode,start:w.start,end:w.end};try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()}
-let v12RangeRedrawQueued=false;function v12LiveRangeRedraw(){if(v12RangeRedrawQueued)return;v12RangeRedrawQueued=true;requestAnimationFrame(()=>{v12RangeRedrawQueued=false;if(st.t!=='Overview')return;const data=projectedPoints(),chart=document.getElementById('v12OverviewChart'),grid=document.getElementById('v12OverviewGrid');if(chart)chart.innerHTML=overviewSvg(data);if(grid){const old=grid.querySelector('.overview-table-wrap'),left=old?.scrollLeft||0,top=old?.scrollTop||0;grid.innerHTML=overviewGrid(data);const next=grid.querySelector('.overview-table-wrap');if(next){next.scrollLeft=left;next.scrollTop=top}}});}
+let v12RangeRedrawQueued=false;function v12LiveRangeRedraw(){
+ if(v12RangeRedrawQueued)return;
+ v12RangeRedrawQueued=true;
+ requestAnimationFrame(()=>{
+  v12RangeRedrawQueued=false;
+  if(st.t!=='Overview')return;
+  const chart=document.getElementById('v12OverviewChart');
+  if(chart)chart.innerHTML=overviewSvg(projectedPoints());
+  // The Financial Statement table is independent of chart range and must not
+  // be reconstructed while the slider is dragged (or lose its scroll position).
+ });
+}
 function overviewPointerMove(e){if(!ovPointer||e.pointerId!==ovPointer.id)return;const n=overviewSliderMax(),step=ovIndexFromPointer(e)-ovPointer.at,w=ovPointer;if(w.mode==='move'){const width=w.end-w.start,x=Math.max(0,Math.min(n-width,w.start+step));st.overviewRange={start:x,end:x+width};}else if(w.mode==='start')st.overviewRange={start:Math.max(0,Math.min(w.end-1,w.start+step)),end:w.end};else st.overviewRange={start:w.start,end:Math.max(w.start+1,Math.min(n,w.end+step))};drawOverviewSlider();v12LiveRangeRedraw();}
 function overviewPointerUp(e){if(ovPointer?.id===e.pointerId){ovPointer=null;renderOverview()}}
 function overviewRangeKey(e,side){const step=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!step)return;e.preventDefault();const w=overviewWindow(futureMonths());changeOverviewRange(side==='start'?Math.min(w.end-1,w.start+step):w.start,side==='end'?Math.max(w.start+1,w.end+step):w.end)}
@@ -1296,7 +1359,7 @@ function v12GridData(all){
  return all.filter(x=>x.key>=first&&x.key<=last);
 }
 function overviewGrid(all){const rows=v12GridData(all),expanded=st.overviewGridOpen||{},cur=planToday();let html=`<div class="overview-table-wrap"><table class="overview-table"><thead><tr><th>Financial statement</th>${rows.map(x=>`<th class="${x.key===cur?'v12-grid-current':x.future?'v12-grid-projected':''}"><button class="grid-month" onclick="overviewExplain('${x.mon}')">${escHtml(x.mon)}<small>${x.key===cur?'Current':x.future?'Projected':'Actual'}</small></button></th>`).join('')}</tr></thead><tbody>`;
- const line=(name,values,opts={})=>{const depth=opts.depth||0,category=opts.category||'neutral',toggle=opts.toggle||null,emphasis=opts.emphasis||false;html+=`<tr class="v12-${category} ${name==='Total Assets'?'v14-separator':''} ${emphasis?'highlight-row':''} level-${depth}"><th>${toggle?`<button class="grid-toggle" aria-expanded="${!!expanded[toggle]}" onclick="st.overviewGridOpen['${toggle}']=!st.overviewGridOpen['${toggle}'];renderOverview()">${expanded[toggle]?'▾':'▸'} ${escHtml(name)}</button>`:`<span>${escHtml(name)}</span>`}</th>${rows.map((p,i)=>{const v=values(p),isInvalid=v!=null&&!Number.isFinite(v),warn=opts.warn?opts.warn(p,v):'',txt=v==null||isInvalid?'—':$(v),title=`${p.mon} · ${name} · ${isInvalid?'Unavailable':v==null?'No data':$2(v)}`;return `<td class="${warn||''}" title="${escAttr(title)}" onclick="overviewExplain('${p.mon}')" tabindex="0" role="button" onkeydown="if(event.key==='Enter')overviewExplain('${p.mon}')">${txt}</td>`}).join('')}</tr>`};
+ const line=(name,values,opts={})=>{const depth=opts.depth||0,category=opts.category||'neutral',toggle=opts.toggle||null,emphasis=opts.emphasis||false;html+=`<tr class="v12-${category} ${name==='Total Assets'?'v14-separator':''} ${emphasis?'highlight-row':''} level-${depth}"><th>${toggle?`<button class="grid-toggle" aria-expanded="${!!expanded[toggle]}" onclick="st.overviewGridOpen['${toggle}']=!st.overviewGridOpen['${toggle}'];v15RefreshOverviewGrid()">${expanded[toggle]?'▾':'▸'} ${escHtml(name)}</button>`:`<span>${escHtml(name)}</span>`}</th>${rows.map((p,i)=>{const v=values(p),isInvalid=v!=null&&!Number.isFinite(v),warn=opts.warn?opts.warn(p,v):'',txt=v==null||isInvalid?'—':$(v),title=`${p.mon} · ${name} · ${isInvalid?'Unavailable':v==null?'No data':$2(v)}`;return `<td class="${warn||''}" title="${escAttr(title)}" onclick="overviewExplain('${p.mon}')" tabindex="0" role="button" onkeydown="if(event.key==='Enter')overviewExplain('${p.mon}')">${txt}</td>`}).join('')}</tr>`};
  line('Total Income',x=>x.income,{category:'income',toggle:'income',emphasis:true});if(expanded.income)D.c.forEach((c,i)=>{if(c[1]==='i')line(c[0],x=>x.values[i],{category:'income',depth:1})});
  line('Total Expenses',x=>x.expenses,{category:'expense',toggle:'expenses',emphasis:true});if(expanded.expenses){for(const [label,id,names] of [['Essentials / Needs','needs',NEED_NAMES],['Discretionary / Wants','wants',WANT_NAMES]]){const matching=D.c.map((c,i)=>({c,i})).filter(v=>names.has(v.c[0].toLowerCase().trim()));line(label,x=>matching.reduce((n,item)=>n+(+x.values[item.i]||0),0),{category:'expense',toggle:id,depth:1});if(expanded[id])matching.forEach(v=>line(v.c[0],x=>x.values[v.i],{category:'expense',depth:2}));}}
  line('Net Income',x=>x.net,{emphasis:true,category:'neutral',warn:(p,v)=>v<0?'critical':''});
@@ -1309,8 +1372,6 @@ function overviewGrid(all){const rows=v12GridData(all),expanded=st.overviewGridO
  html+='</tbody></table></div><p class="mu">Frozen labels and month headers · select a month for detail. Missing source balances show — rather than a false zero. Forecast values are estimates.</p>';return html;}
 function overviewSvg(all){let svg=v11OverviewSvg(all);const color=({worth:'var(--assets)',cash:'var(--assets)',income:'var(--income)',expenses:'var(--expense)',net:'var(--income)'}[st.overviewMetric]||'var(--assets)');svg=svg.replace(/stroke="var\(--bl\)"/g,`stroke="${color}"`).replace(/stroke="#829fc9"/g,`stroke="${color}"`).replace(/background:var\(--bl\)/g,`background:${color}`).replace(/background:#829fc9/g,`background:${color}`);return st.overviewSmoothing?svg:svg.replace(/<span><i style="background:var\(--grn\)"><\/i>[^<]*smooth average<\/span>/g,'').replace('Monthly averages use real values, with a visually smoothed curve.','Rolling average hidden.');}
 function v12ForecastWarnings(all){const errors=(D.dataWarnings||[]).filter(x=>x.month===currentMonth()||ym(x.month)>planToday()).slice(0,8);const selected=all.filter(x=>x.future&&(x.cash!=null&&x.cash<1000||x.net<0||x.impact.oneTime>500)).slice(0,15);return `<div class="card"><div class="action-top"><b>Forecast Warnings</b><span class="chip">${selected.length+errors.length} flagged</span></div><div class="mu">Available Cash below $1,000, negative Net Income, or planned cost spikes.</div>${errors.map(e=>`<div class="warn r"><b>Spreadsheet error · ${escHtml(e.month)}</b><div class="mu">${escHtml(e.sheet)} row ${e.row} · ${escHtml(e.reason)}. This figure may affect forecasts.</div></div>`).join('')}${selected.map(x=>`<button class="category-line" onclick="overviewExplain('${x.mon}')"><b>${escHtml(x.mon)} · ${x.cash!=null&&x.cash<1000?'Low available cash':x.net<0?'Negative Net Income':'Major planned expense'}</b><div class="mu">${x.cash!=null?$2(x.cash):$2(x.net)} · View details</div></button>`).join('')||'<p class="mu">No warning periods found in the available projection.</p>'}</div>`;}
-function overview(){const all=projectedPoints();return `<div class="v12-overview-shell"><div class="card"><div class="action-top"><div><b style="font-size:17px">Financial Statement</b><div class="mu">Main Page · actuals and projections · tap a total to expand</div></div><button class="smallbtn" onclick="v12FocusCurrent()">Current</button></div><div id="v12OverviewGrid">${overviewGrid(all)}</div></div><div class="card"><div class="action-top"><div><b style="font-size:17px">Financial Trends</b><div class="mu">Connected actual and forecast history</div></div><button class="smallbtn v12-chart-smooth" aria-pressed="${!!st.overviewSmoothing}" onclick="st.overviewSmoothing=!st.overviewSmoothing;renderOverview()">3-mo average: ${st.overviewSmoothing?'On':'Off'}</button></div><div class="v12-chart-controls"><div><label class="setting-label" for="ovMetric">Metric</label><select id="ovMetric" onchange="st.overviewMetric=this.value;renderOverview()">${[['worth','Net Worth'],['net','Net Income'],['cash','Available Cash'],['income','Income'],['expenses','Expenses']].map(([k,t])=>`<option value="${k}" ${st.overviewMetric===k?'selected':''}>${t}</option>`).join('')}</select></div></div>${overviewRangeHtml(all)}<div id="v12OverviewChart" style="margin-top:12px">${overviewSvg(all)}</div></div>${v12ForecastWarnings(all)}</div>`;}
-function renderOverview(){if(st.t!=='Overview')return;const all=projectedPoints(),grid=document.getElementById('v12OverviewGrid'),chart=document.getElementById('v12OverviewChart');if(grid){const scroll=grid.querySelector('.overview-table-wrap');const left=scroll?.scrollLeft||0,top=scroll?.scrollTop||0;grid.innerHTML=overviewGrid(all);const next=grid.querySelector('.overview-table-wrap');if(next){next.scrollLeft=left;next.scrollTop=top}}if(chart)chart.innerHTML=overviewSvg(all);const toggle=document.querySelector('.v12-chart-smooth');if(toggle){toggle.textContent='3-mo average: '+(st.overviewSmoothing?'On':'Off');toggle.setAttribute('aria-pressed',String(!!st.overviewSmoothing))}drawOverviewSlider()}
 function overviewExplain(mon){const data=projectedPoints(),idx=data.findIndex(x=>x.mon===mon),p=data[idx];if(!p)return;const prev=data[idx-1],compare=prev&&p.worth!=null&&prev.worth!=null?p.worth-prev.worth:null;const categories=D.c.map((c,i)=>({c,v:+p.values[i]||0})).filter(x=>x.v).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)).slice(0,8);
  openPanel('Financial detail · '+mon,`<div class="row"><span>Net Worth</span><b>${p.worth!=null?$2(p.worth):'Unavailable'}</b></div><div class="row"><span>Change vs prior period</span><b>${compare==null?'—':(compare>=0?'+':'')+$2(compare)}</b></div><div class="row"><span>Net Income</span><b>${$2(p.net)}</b></div><div class="row"><span>Available Cash</span><b>${p.cash!=null?$2(p.cash):'Unavailable'}</b></div><div class="sec">Main contributors</div>${categories.map(x=>`<div class="row"><span>${escHtml(x.c[0])}</span><b>${$2(x.v)}</b></div>`).join('')}<button class="p" style="width:100%;margin-top:13px" onclick="closePanel();v12FocusMonth('${mon}')">View full month in spreadsheet</button>`)}
 function v12FocusMonth(mon){const all=futureMonths(),idx=all.indexOf(ym(mon));if(idx<0)return;changeOverviewRange(Math.max(0,idx-4),Math.min(all.length-1,idx+8));const grid=document.querySelector('.overview-table-wrap');if(grid)grid.scrollLeft=Math.max(0,(idx-4)*100);}
@@ -1375,7 +1436,7 @@ function go(){const today=currentMonth();if(st.lastCalendarMonth&&st.lastCalenda
  // Non-destructive migration from the V11 bottom navigation.
  if(st.t==='Budget'){st.t='Actuals';st.actualSection='budget'}if(!['Dashboard','Transactions','Actuals','Overview','Forecast','Settings'].includes(st.t))st.t='Dashboard';
  const views={Dashboard:dash,Transactions:txn,Actuals:act,Overview:overview,Forecast:v12Plan,Settings:settings};const monthViews=['Dashboard','Transactions','Actuals'].includes(st.t),names={Dashboard:'Home',Transactions:'Transactions',Actuals:'Actuals',Overview:'Overview',Forecast:'Plan',Settings:'Settings'},GEAR='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.65 1.65 0 0 0 15 19.4a1.65 1.65 0 0 0-1.4 1.64V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 8 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15 1.65 1.65 0 0 0 3 13.6H2.9a2 2 0 1 1 0-4H3A1.65 1.65 0 0 0 4.6 8a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1.4-1.64V2.9a2 2 0 1 1 4 0V3A1.65 1.65 0 0 0 16 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06-.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.64 1.4H21a2 2 0 1 1 0 4h-.09A1.65 1.65 0 0 0 19.4 15Z"/></svg>';
- m.innerHTML=`<div class="eyebrow">THE BUDG · V14</div><div class="top" style="gap:8px;margin:0 0 11px"><h1>${names[st.t]}</h1><div class="head-control">${monthViews?`<div class="month-nav"><button class="smallbtn" aria-label="Previous month" onclick="changeSelectedMonth(-1)">‹</button><button class="month-trigger" aria-label="Choose month" onclick="openMonthPicker()"><b>${escHtml(st.m)}</b><small>${isFuture(st.m)?'Projected':st.m===currentMonth()?'Current · live':'Historical'}</small></button><button class="smallbtn" aria-label="Next month" onclick="changeSelectedMonth(1)">›</button><button class="month-now smallbtn" onclick="returnCurrentMonth()">Current Month</button></div>`:''}${st.t!=='Settings'?`<button class="gear" aria-label="Settings" title="Settings" onclick="st.t='Settings';go()">${GEAR}</button>`:`<button class="smallbtn" onclick="st.t='Dashboard';go()">← Home</button>`}<button class="smallbtn" title="Toggle theme" aria-label="Toggle theme" onclick="setTheme(THEME==='dark'?'light':'dark')">◐</button></div></div><div class="top" style="margin-bottom:6px"><span id="sync-status" class="sync-pill ${SYNC_KIND}">${escHtml(SYNC_TEXT)}</span>${SYNC_KIND==='bad'?'<button class="smallbtn" onclick="push()">Retry</button>':''}</div>`+views[st.t]();
+ m.innerHTML=`<div class="eyebrow">THE BUDG · V15</div><div class="top" style="gap:8px;margin:0 0 11px"><h1>${names[st.t]}</h1><div class="head-control">${monthViews?`<div class="month-nav"><button class="smallbtn" aria-label="Previous month" onclick="changeSelectedMonth(-1)">‹</button><button class="month-trigger" aria-label="Choose month" onclick="openMonthPicker()"><b>${escHtml(st.m)}</b><small>${isFuture(st.m)?'Projected':st.m===currentMonth()?'Current · live':'Historical'}</small></button><button class="smallbtn" aria-label="Next month" onclick="changeSelectedMonth(1)">›</button><button class="month-now smallbtn" onclick="returnCurrentMonth()">Current Month</button></div>`:''}${st.t!=='Settings'?`<button class="gear" aria-label="Settings" title="Settings" onclick="st.t='Settings';go()">${GEAR}</button>`:`<button class="smallbtn" onclick="st.t='Dashboard';go()">← Home</button>`}<button class="smallbtn" title="Toggle theme" aria-label="Toggle theme" onclick="setTheme(THEME==='dark'?'light':'dark')">◐</button></div></div><div class="top" style="margin-bottom:6px"><span id="sync-status" class="sync-pill ${SYNC_KIND}">${escHtml(SYNC_TEXT)}</span>${SYNC_KIND==='bad'?'<button class="smallbtn" onclick="push()">Retry</button>':''}</div>`+views[st.t]();
  const ICONS={Dashboard:'<path d="M3 10 12 3l9 7v11H3zM9 21v-7h6v7"/>',Transactions:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',Actuals:'<path d="M3 18v-7M9 18V5M15 18v-9M21 18v-4"/>',Overview:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 4v16M3 14h18"/>',Forecast:'<path d="M4 19V5h16M7 15l4-4 3 2 6-7"/>'};const tabs=['Dashboard','Transactions','Actuals','Overview','Forecast'],review=S.t.filter(t=>t.m===currentMonth()&&!t.ig&&(t.rv||(t.pending&&!t.manuallyConfirmed))).length;
  n.innerHTML=`<div class="tabs">${tabs.map(t=>`<button class="${st.t===t?'on':''}" onclick="st.t='${t}';go()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[t]}</svg><span>${{Dashboard:'Home',Transactions:'Txns',Actuals:'Actuals',Overview:'Overview',Forecast:'Plan'}[t]}</span>${t==='Transactions'&&review?`<span class="review-dot" aria-label="${review} to review">${review>99?'99+':review}</span>`:''}</button>`).join('')}</div>`;
  syncUi();drawRange('income');drawRange('trends');drawRange('worth');if(st.t==='Overview'){drawOverviewSlider();requestAnimationFrame(v12AlignOverviewCurrent)}
@@ -1390,11 +1451,22 @@ function v12AlignOverviewCurrent(){if(st.overviewGridScrolled)return;const scrol
 function reviewPlanImpact(){const e=st.whatIfEvent;if(!e)return alert('No active What-If event.');const up=(e.categories||[]).reduce((n,x)=>n+(+x.upfront||0),0),monthly=(e.categories||[]).reduce((n,x)=>n+(+x.monthly||0),0),p=planChanges(e);openPanel('What-If impact · '+e.name,`<div class="row"><span>Upfront costs</span><b>${$2(up)}</b></div><div class="row"><span>Recurring monthly expenses</span><b>${$2(monthly)}</b></div><div class="row"><span>Monthly income change</span><b>${$2(e.incomeDelta)}</b></div><div class="row"><span>Net Income change / month</span><b>${$2((+e.incomeDelta||0)-monthly)}</b></div><div class="row"><span>Month of event</span><b>${escHtml(e.month)}</b></div><p class="mu">The scenario is not applied. A detailed, category-by-category list is shown only if you choose to write changes to Budget.</p><div class="review-actions"><button onclick="savePlanSandbox()">Save planned event</button><button class="p" onclick="v12FinalBudgetPreview()" ${p.changes.length?'':'disabled'}>Review Budget changes</button></div>`)}
 function v12FinalBudgetPreview(){const e=st.whatIfEvent;if(!e)return;const p=planChanges(e);openPanel('Confirm future Budget changes',`<p class="mu">Review all ${p.changes.length} category changes before applying. Historical closed months and formula cells are protected.</p><div style="max-height:48vh;overflow:auto">${p.changes.map(x=>`<div class="row"><span>${escHtml(x.m)} · ${escHtml(D.c[x.i]?.[0]||'Category')}</span><span>${$2(x.old)} → <b>${$2(x.new)}</b></span></div>`).join('')}</div>${p.issues.length?`<div class="warn">${p.issues.map(escHtml).join('; ')}</div>`:''}<div class="review-actions"><button onclick="reviewPlanImpact()">Back</button><button class="p" onclick="applyPlanBudget()">Confirm &amp; Apply</button></div>`)}
 
-/* The Budg V14 production overlays: shared engine, compact inline review. */
-const V14_REV='14.0';
-function v14OrdinaryCats(type){return D.c.map((c,i)=>({c,i})).filter(({c})=>type==='income'?c[1]==='i':type==='adjustment'?['i','f','a','d'].includes(c[1]):['f','a','d'].includes(c[1])).filter(({c})=>!/^(transfer\s|sofi investments?$)/i.test(String(c[0]).trim()));}
-function v14Kind(t,j){const d=st.drafts?.[j]||{};return d.kind|| (d.tr!==undefined?(d.tr?'transfer':undefined):undefined)||t.kind||(t.tr||(!t.rv?false:isTr(t.n)&&Number(t.signed)>0)?'transfer':(D.c[t.c]?.[1]==='i'?'income':(Number(t.signed)<0?'adjustment':'expense')));}
-function v14SuggestKind(t){if(t.tr||t.pairedWith||t.transferSuggestion||isTr(t.n))return 'transfer';return (t.signed<0)?(D.c[t.c]?.[1]==='i'?'income':'adjustment'):'expense';}
+/* The Budg V15 production overlays: shared engine, compact inline review. */
+const V14_REV='15.0';
+
+function v14OrdinaryCats(type){
+ const income=type==='income';
+ return D.c.map((c,i)=>({c,i})).filter(({c})=>income?c[1]==='i':['f','a','d'].includes(c[1]))
+ .filter(({c})=>!/^(transfer\s|sofi investments?$)/i.test(String(c[0]).trim()));
+}
+function v14Kind(t,j){
+ const draft=st.drafts?.[j]||{};
+ if(draft.kind)return draft.kind==='adjustment'?'expense':draft.kind;
+ if(draft.tr!==undefined)return draft.tr?'transfer':(D.c[draft.c??t.c]?.[1]==='i'?'income':'expense');
+ if(t.tr)return 'transfer';
+ return D.c[t.c]?.[1]==='i'?'income':'expense';
+}
+function v14SuggestKind(t){return (t.tr||t.pairedWith||t.transferSuggestion||isTr(t.n))?'transfer':D.c[t.c]?.[1]==='i'?'income':'expense';}
 function v14KindChange(j,value){const t=S.t[j];if(!t)return;let d=st.drafts[j]||{};d={...d,kind:value,tr:value==='transfer'};if(value!=='transfer'){
  const options=v14OrdinaryCats(value),current=D.c[d.c??t.c]?.[1];
  if(!options.some(x=>x.i===(d.c??t.c)))d.c=options[0]?.i??t.c;
@@ -1404,17 +1476,18 @@ function v14KindChange(j,value){const t=S.t[j];if(!t)return;let d=st.drafts[j]||
 function v14Choice(j,v){if(!st.drafts[j])st.drafts[j]={};const d=st.drafts[j],kind=v14Kind(S.t[j],j);if(kind==='transfer'){d.dest=v;d.tr=true;d.countTransfer=savingsCategoryForDestination(v)>=0;}else{d.c=Number(v);d.tr=false;}v14UpdateCard(j)}
 function v14UpdateCard(j){const old=document.querySelector(`[data-v14-index="${j}"]`);if(old){old.outerHTML=tcard(S.t[j]);}else go();}
 function v14TransferOpts(sel){const opts=[...transferRows,...effectiveAccounts().filter(a=>accountKind(a)==='Credit Cards').map(a=>['cc:'+a.id,'Payment → '+a.displayName])];const used=new Set();return opts.filter(([id])=>{const k=String(id);if(used.has(k))return false;used.add(k);return true}).map(([id,label])=>`<option value="${escAttr(id)}" ${String(sel||'')===String(id)?'selected':''}>${escHtml(label)}</option>`).join('');}
+
 function tcard(t){
- const j=S.t.indexOf(t),d=st.drafts?.[j]||{},kind=v14Kind(t,j),dest=d.dest!==undefined?d.dest:t.dest,c=d.c!==undefined?d.c:t.c,
- catList=v14OrdinaryCats(kind),category=catList.some(x=>x.i===c)?c:catList[0]?.i;
- const choices=kind==='transfer'?v14TransferOpts(dest):catList.map(({c:x,i})=>`<option value="${i}" ${i===category?'selected':''}>${escHtml(x[0])}</option>`).join('');
- const pending=!!t.pending&&!t.manuallyConfirmed,reim=t.reimbursement?.expected>0,done=!t.rv,source=transactionAccountName(t),linked=!!t.pairedWith,sm=String(t.n||'');
+ const j=S.t.indexOf(t),d=st.drafts?.[j]||{},kind=v14Kind(t,j),dest=d.dest!==undefined?d.dest:t.dest,c=d.c!==undefined?d.c:t.c;
+ const cats=v14OrdinaryCats(kind),category=cats.some(x=>x.i===c)?c:cats[0]?.i;
+ const choices=kind==='transfer'?v14TransferOpts(dest):cats.map(({c:x,i})=>`<option value="${i}" ${i===category?'selected':''}>${escHtml(x[0])}</option>`).join('');
+ const pending=!!t.pending&&!t.manuallyConfirmed,reim=t.reimbursement?.expected>0,done=!t.rv;
+ const source=transactionAccountName(t),linked=!!t.pairedWith;
  return `<article class="card v14-review-card ${kind==='transfer'?'v14-transf':''}" data-v14-index="${j}">
- <div class="v14-review-head"><div style="min-width:0">${st.sel?`<input type="checkbox" ${st.ss.includes(j)?'checked':''} onchange="tg(${j})" style="float:left;margin:3px 7px 0 0">`:''}<div class="mu">${escHtml(dfmt(t.d))} · ${escHtml(source)}</div><button class="memo-expand" onclick="showTransactionMemo(${j})">${escHtml(tidy(sm))}</button>${t.pending?'<span class="v14-tag">Pending</span>':''}${done?'<span class="v14-tag">Reviewed</span>':''}${linked?'<span class="v14-tag">Matched</span>':''}${reim?'<span class="v14-tag">Reimbursable</span>':''}</div><b class="v14-reviewed-amount">${t.signed!=null?(t.signed<0?'+':'−')+$2(t.a):(D.c[t.c]?.[1]==='i'?'+':'−')+$2(t.a)}</b></div>
- <div class="v14-inline"><div><label for="v14Kind${j}">Type</label><select id="v14Kind${j}" onchange="v14KindChange(${j},this.value)">${[['expense','Expense'],['income','Income'],['transfer','Transfer / Payment'],['adjustment','Adjustment']].map(([k,l])=>`<option value="${k}" ${kind===k?'selected':''}>${l}</option>`).join('')}</select></div><div><label for="v14Cat${j}">${kind==='transfer'?'To account / fund':'Category'}</label><select id="v14Cat${j}" onchange="v14Choice(${j},this.value)">${choices}</select></div></div>
- ${t.transferSuggestion&&!linked?`<div class="v14-help-line" style="color:var(--assets)">Possible matched transfer <button class="smallbtn" onclick="applyTransferPair('${encodeURIComponent(t.pid)}')">Match</button></div>`:''}
- <div class="v14-review-actions"><button class="p v14-primary" onclick="v14Review(${j})">${pending?'Review &amp; Save':done?'Save changes':'Review &amp; Save'}</button><button class="smallbtn" onclick="v14Reimbursable(${j})" ${kind==='transfer'||D.c[category]?.[1]==='i'||txnSigned(t)<=0?'disabled':''}>${reim?'↩ Edit refund':'↩ Reimburse'}</button><button class="smallbtn" onclick="v14EditSplit(${j})">Edit / Split</button></div>
- <details class="v14-more"><summary>More <span aria-hidden="true">⌄</span></summary><div class="v14-review-actions"><button class="smallbtn" onclick="showTransactionMemo(${j})">Full memo</button><button class="smallbtn" style="color:var(--red)" onclick="dl(${j})" ${S.cm?.[t.m]?'disabled':''}>Delete</button>${t.pairedWith?`<span class="v14-tag">Linked transfer</span>`:''}</div></details></article>`;
+ <div class="v14-review-head"><div style="min-width:0">${st.sel?`<input type="checkbox" ${st.ss.includes(j)?'checked':''} onchange="tg(${j})" style="float:left;margin:3px 7px 0 0">`:''}<div class="mu">${escHtml(dfmt(t.d))} · ${escHtml(source)}</div><button class="memo-expand" onclick="showTransactionMemo(${j})">${escHtml(tidy(String(t.n||'')))}</button>${t.pending?'<span class="v14-tag">Pending</span>':''}${done?'<span class="v14-tag">Reviewed</span>':''}${linked?'<span class="v14-tag">Matched</span>':''}${reim?'<span class="v14-tag">Reimbursable</span>':''}</div><div class="v15-txn-right"><b class="v14-reviewed-amount">${txnSigned(t)<0?'+':'−'}${$2(Math.abs(txnSigned(t)))}</b><button class="v15-delete" aria-label="Delete transaction ${escAttr(t.n||'')}" title="Delete transaction" onclick="dl(${j})" ${S.cm?.[t.m]?'disabled':''}>${'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2m-9 0 1 13h10l1-13M10 11v6m4-6v6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>'}</button></div></div>
+ <div class="v14-inline"><div><label for="v14Kind${j}">Type</label><select id="v14Kind${j}" onchange="v14KindChange(${j},this.value)" ${S.cm?.[t.m]?'disabled':''}>${[['expense','Expense'],['income','Income'],['transfer','Transfer']].map(([k,l])=>`<option value="${k}" ${kind===k?'selected':''}>${l}</option>`).join('')}</select></div><div><label for="v14Cat${j}">${kind==='transfer'?'Destination':'Category'}</label><select id="v14Cat${j}" onchange="v14Choice(${j},this.value)" ${S.cm?.[t.m]?'disabled':''}>${choices}</select></div></div>
+ ${t.transferSuggestion&&!linked?`<div class="v14-help-line" style="color:var(--assets)">Possible paired transfer <button class="smallbtn" onclick="applyTransferPair('${encodeURIComponent(t.pid)}')">Match</button></div>`:''}
+ <div class="v14-review-actions"><button class="p v14-primary" onclick="v14Review(${j})" ${S.cm?.[t.m]?'disabled':''}>${pending?'Review &amp; Save':done?'Save changes':'Review &amp; Save'}</button><button class="smallbtn" onclick="v14Reimbursable(${j})" ${S.cm?.[t.m]||kind==='transfer'||D.c[category]?.[1]==='i'||txnSigned(t)<=0?'disabled':''}>${reim?'Edit reimbursement':'Reimbursable'}</button><button class="smallbtn" onclick="v14EditSplit(${j})" ${S.cm?.[t.m]?'disabled':''}>Edit / Split</button></div></article>`;
 }
 function v14Review(j){const t=S.t[j];if(!t)return;const d=st.drafts[j]||{};const kind=v14Kind(t,j);if(kind==='transfer'&&!String(d.dest!==undefined?d.dest:t.dest||''))return alert('Select the transfer destination.');
  if(kind!=='transfer'){const allowed=v14OrdinaryCats(kind);if(!allowed.some(x=>x.i===(d.c??t.c)))st.drafts[j]={...d,kind,c:allowed[0]?.i??t.c,tr:false};}
@@ -1430,30 +1503,72 @@ function v14SaveRefund(j){const t=S.t[j],total=Math.abs(txnSigned(t)),amount=Num
  if(amount<=.005){if((t.reimbursement?.received||0)>0||reimbursementOutstanding(t)<(t.reimbursement?.expected||0))return alert('This reimbursement has settlements. Undo those before removing it.');delete t.reimbursement;}
  else{t.reimbursement={...(t.reimbursement||{}),expected:amount,allocationDate:t.d,createdAt:t.reimbursement?.createdAt||timestampNow()};refundKey(t);}
  actualTouched(t.m);closePanel();save();go();}
-function v14EditSplit(j){const t=S.t[j];if(!t||S.cm?.[t.m])return alert('Closed month is locked.');if(t.pending&&!t.manuallyConfirmed)return alert('Review & Save this pending transaction before splitting it.');if(t.tr||v14Kind(t,j)==='transfer')return alert('Transfers cannot be split into expense categories.');
- const total=Math.abs(txnSigned(t)),lines=t.splitGroup?S.t.filter(x=>x.splitGroup===t.splitGroup):[t];
- if(t.splitGroup&&lines[0]!==t){return v14EditSplit(S.t.indexOf(lines[0]));}
- st.v14SplitDraft=lines.length>1?lines.map(x=>({c:x.c,a:Math.abs(txnSigned(x))})):[{c:t.c,a:total}];
- st.v14SplitIndex=j;st.v14SplitInitialJSON=JSON.stringify(st.v14SplitDraft);
- openPanel('Edit transaction',`<div class="picker-grid"><div class="field"><label>Date</label><input id="editTxnDate" type="date" value="${escAttr(t.d)}"></div><div class="field"><label>Amount</label><input id="editTxnAmount" inputmode="decimal" type="number" min="0" step="0.01" value="${total}"></div></div><details ${lines.length>1?'open':''} class="v14-more"><summary>Split into categories</summary><div id="v14SplitRows"></div><button class="smallbtn" onclick="v14AddSplitLine()">+ Split line</button></details><div class="review-actions"><button class="p" style="flex:1" onclick="v14SaveEdit(${j})">Save</button><button onclick="v14CancelEditor()">Cancel</button></div>`);
- v14RenderSplits();}
-function v14RenderSplits(){const node=document.getElementById('v14SplitRows');if(!node)return;const rows=st.v14SplitDraft||[];node.innerHTML=rows.map((x,i)=>`<div class="v14-inline" style="grid-template-columns:minmax(0,1fr) 95px 28px"><select aria-label="Split category ${i+1}" onchange="st.v14SplitDraft[${i}].c=+this.value">${v14OrdinaryCats('expense').map(({c,i:idx})=>`<option value="${idx}" ${idx===x.c?'selected':''}>${escHtml(c[0])}</option>`).join('')}</select><input aria-label="Split amount ${i+1}" inputmode="decimal" type="number" min="0" step="0.01" value="${x.a}" onchange="st.v14SplitDraft[${i}].a=+this.value;v14UpdateSplitLeft()"><button class="smallbtn" style="padding:0" aria-label="Remove split" onclick="v14RemoveSplit(${i})" ${rows.length===1?'disabled':''}>×</button></div>`).join('')+`<div class="row"><span class="mu">Unassigned</span><b id="v14SplitLeft"></b></div>`;v14UpdateSplitLeft()}
+
+function v14EditSplit(j){
+ const t=S.t[j];if(!t||S.cm?.[t.m])return alert('Closed month is locked.');
+ if(t.pending&&!t.manuallyConfirmed)return alert('Review & Save this pending transaction before splitting it.');
+ if(t.tr||v14Kind(t,j)==='transfer')return alert('Transfers cannot be split.');
+ const lines=t.splitGroup?S.t.filter(x=>x.splitGroup===t.splitGroup):[t],root=lines.find(x=>!x.virtualSplit)||lines[0],index=S.t.indexOf(root);
+ if(t.reimbursement?.expected||lines.some(x=>x.reimbursement?.expected))return alert('Settle or remove an existing reimbursement before changing split allocations.');
+ st.v14SplitIndex=index;
+ st.v15SplitKind=v14Kind(root,index)==='income'?'income':'expense';
+ const total=lines.reduce((n,x)=>n+Math.round(Math.abs(txnSigned(x))*100),0)/100;
+ st.v14SplitDraft=lines.map(x=>({c:x.c,a:Math.round(Math.abs(txnSigned(x))*100)/100}));
+ st.v14SplitInitialJSON=JSON.stringify(st.v14SplitDraft);
+ openPanel('Edit transaction',`<div class="picker-grid"><div class="field"><label>Date</label><input id="editTxnDate" type="date" value="${escAttr(root.d)}"></div><div class="field"><label>Amount</label><input id="editTxnAmount" inputmode="decimal" type="number" min="0.01" step="0.01" value="${total}" oninput="v14UpdateSplitLeft()"></div></div><details open class="v15-split-details"><summary>${st.v15SplitKind==='income'?'Income':'Expense'} categories</summary><div id="v14SplitRows"></div><button class="smallbtn" onclick="v14AddSplitLine()">+ Add line</button></details><div class="review-actions"><button class="p" style="flex:1" onclick="v14SaveEdit(${index})">Save</button><button onclick="v14CancelEditor()">Cancel</button></div>`);
+ v14RenderSplits();
+}
+
+function v14RenderSplits(){
+ const node=document.getElementById('v14SplitRows');if(!node)return;
+ const rows=st.v14SplitDraft||[],cats=v14OrdinaryCats(st.v15SplitKind||'expense');
+ node.innerHTML=rows.map((x,i)=>`<div class="v15-split-line"><select aria-label="Split category ${i+1}" onchange="st.v14SplitDraft[${i}].c=+this.value">${cats.map(({c,i:idx})=>`<option value="${idx}" ${idx===x.c?'selected':''}>${escHtml(c[0])}</option>`).join('')}</select><input aria-label="Split amount ${i+1}" inputmode="decimal" type="number" min="0.01" step="0.01" value="${x.a}" oninput="st.v14SplitDraft[${i}].a=this.value;v14UpdateSplitLeft()"><button class="smallbtn v15-remove-split" aria-label="Remove split ${i+1}" onclick="v14RemoveSplit(${i})" ${rows.length===1?'disabled':''}>×</button></div>`).join('')+`<div class="row"><span class="mu">Remaining</span><b id="v14SplitLeft"></b></div>`;
+ v14UpdateSplitLeft();
+}
 function v14UpdateSplitLeft(){const n=Number(document.getElementById('editTxnAmount')?.value)||0;const sum=(st.v14SplitDraft||[]).reduce((a,b)=>a+(+b.a||0),0);const el=document.getElementById('v14SplitLeft');if(el){const left=n-sum;el.textContent=$2(left);el.style.color=Math.abs(left)<.01?'var(--grn)':'var(--red)';}}
-function v14AddSplitLine(){const rows=st.v14SplitDraft||[],total=+(document.getElementById('editTxnAmount')?.value)||0;rows.push({c:rows[0]?.c??v14OrdinaryCats('expense')[0]?.i,a:Math.max(0,Math.round((total-rows.reduce((n,x)=>n+(+x.a||0),0))*100)/100)});v14RenderSplits()}
+
+function v14AddSplitLine(){
+ const rows=st.v14SplitDraft||[],total=Math.round((+(document.getElementById('editTxnAmount')?.value)||0)*100);
+ const spent=rows.reduce((n,x)=>n+Math.round((Number(x.a)||0)*100),0),first=v14OrdinaryCats(st.v15SplitKind||'expense')[0]?.i;
+ rows.push({c:rows[0]?.c??first,a:Math.max(0,total-spent)/100});v14RenderSplits();
+}
 function v14RemoveSplit(i){st.v14SplitDraft.splice(i,1);v14RenderSplits()}
-function v14SaveEdit(j){const t=S.t[j],date=document.getElementById('editTxnDate')?.value,amount=Number(document.getElementById('editTxnAmount')?.value),target=mk(date||'');if(!t||S.cm?.[t.m]||S.cm?.[target]||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date||'')||!Number.isFinite(amount)||amount<=0)return alert('Enter a valid date and positive amount in an open month.');
- const lines=(st.v14SplitDraft||[]).map(x=>({...x})),total=lines.reduce((s,x)=>s+(+x.a||0),0);
- if(lines.length>1&&(Math.abs(total-amount)>.009||lines.some(x=>!Number.isFinite(x.a)||x.a<0||!v14OrdinaryCats('expense').some(c=>c.i===x.c))))return alert('Split lines must add up to '+$2(amount));
- if(t.splitGroup&&lines.length!==S.t.filter(x=>x.splitGroup===t.splitGroup).length)return alert('Changing the number of existing split lines is not supported yet. Edit their amounts, or restore the original transaction first.');
- const previous=t.m,original=t.d;if(t.bankAmount==null)t.bankAmount=t.a;if(!t.bankDate)t.bankDate=t.d;
- if(lines.length>1){if(t.reimbursement?.expected)return alert('Remove or settle the reimbursement before splitting this purchase.');const existing=t.splitGroup?S.t.filter(x=>x.splitGroup===t.splitGroup):null;
-  if(existing){existing.forEach((x,i)=>{x.c=lines[i].c;x.a=lines[i].a;x.adjustedAmount=lines[i].a;x.signed=Math.sign(txnSigned(x)||1)*lines[i].a;x.d=date;x.m=target;});}
-  else{st.sp=j;st.spl=lines; // Save using the existing exact-sum splitter after date changes.
-  t.d=date;t.m=target;t.adjustedAmount=null;t.a=amount;t.signed=Math.sign(txnSigned(t)||1)*amount;
-  ssave();if(st.sp===null)closePanel();actualTouched(previous);return;}
- }else if(t.splitGroup){return alert('Use split rows to retain the existing split; removing a split needs an explicit reversal.');}
- else{t.adjustedAmount=Math.abs(amount-(t.bankAmount??t.a))>.005?amount:null;}
- t.d=date;t.m=target;t.budgetDate=date;actualTouched(previous);actualTouched(target);closePanel();save();go();}
+
+function v14SaveEdit(j){
+ const original=S.t[j],date=document.getElementById('editTxnDate')?.value,amountRaw=document.getElementById('editTxnAmount')?.value;
+ const cents=v15Cents(amountRaw),month=mk(date||'');
+ if(!original||S.cm?.[original.m]||S.cm?.[month]||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date||'')||cents==null||cents<=0)return alert('Enter a date and positive amount in an open month.');
+ const rows=st.v14SplitDraft||[],cats=v14OrdinaryCats(st.v15SplitKind||'expense'),validated=[];
+ // Read the current form values, including an input that has not blurred yet.
+ const controls=[...document.querySelectorAll('#v14SplitRows .v15-split-line')];
+ if(controls.length!==rows.length||!rows.length)return alert('Reload the split editor and try again.');
+ for(const el of controls){
+  const c=Number(el.querySelector('select')?.value),a=v15Cents(el.querySelector('input')?.value);
+  if(a==null||a<=0||!cats.some(x=>x.i===c))return alert('Each split needs a positive amount and matching '+(st.v15SplitKind||'expense')+' category.');
+  validated.push({c,a});
+ }
+ if(validated.reduce((n,x)=>n+x.a,0)!==cents)return alert('Split amounts must add up to '+$2(cents/100)+'. No changes saved.');
+ const group=original.splitGroup,oldLines=group?S.t.filter(x=>x.splitGroup===group):[original],root=oldLines.find(x=>!x.virtualSplit)||oldLines[0];
+ if(root!==original)return alert('The transaction was refreshed. Reopen and try again.');
+ if(oldLines.some(x=>x.reimbursement?.expected||x.reimReceiptFor||x.writeoffFor))return alert('Resolve reimbursements before editing this split.');
+ const originalSign=Math.sign(Number(root.signed)||((st.v15SplitKind==='income')?-1:1))||1;
+ const bankAmount=Math.abs(Number(root.bankAmount??root.a)),gid=group||'split:'+Date.now()+':'+Math.random().toString(36).slice(2,8);
+ const rootUpdate={...root,d:date,m:month,budgetDate:date,c:validated[0].c,
+  bankDate:root.bankDate||root.d,bankAmount,adjustedAmount:validated[0].a/100,
+  signed:originalSign*bankAmount,kind:st.v15SplitKind,splitGroup:validated.length>1?gid:null,sp:validated.length>1?1:null};
+ if(validated.length===1){rootUpdate.adjustedAmount=Math.abs(validated[0].a/100-bankAmount)<.005?null:validated[0].a/100;}
+ const children=validated.slice(1).map(line=>({...rootUpdate,pid:undefined,pending_id:'',pending_transaction_id:'',bankAmount:null,bankDate:null,
+  a:line.a/100,adjustedAmount:null,signed:originalSign*line.a/100,c:line.c,rv:root.rv,
+  splitGroup:gid,sp:1,virtualSplit:true,pending:false,manuallyConfirmed:false,awaitingPosted:false,
+  reimbursement:undefined,reimReceiptFor:null,pairedWith:null,transferSuggestion:null,mirrorTransfer:false}));
+ const oldList=S.t,newList=oldList.filter(x=>!oldLines.includes(x));newList.splice(Math.min(oldList.indexOf(root),newList.length),0,rootUpdate,...children);
+ const savedTotal=[rootUpdate,...children].reduce((n,x)=>n+Math.round(Math.abs(txnSigned(x))*100),0);
+ if(savedTotal!==cents)return alert('Split validation failed. No changes saved.');
+ S.t=newList;const persisted=newList.filter(x=>x===rootUpdate||children.includes(x));
+ if(persisted.length!==validated.length||persisted.reduce((n,x)=>n+Math.round(Math.abs(txnSigned(x))*100),0)!==cents){S.t=oldList;return alert('Split save was rolled back.');}
+ st.v14SplitDraft=null;actualTouched(original.m);actualTouched(month);closePanel();save();go();
+}
+function v15Cents(v){if(v==null||String(v).trim()===''||!Number.isFinite(Number(v))||Number(v)<0)return null;const cents=Math.round(Number(v)*100);return Math.abs(cents-Number(v)*100)<.0001?cents:null;}
 function v14CancelEditor(){if(!v14PanelDirty()||confirm('Discard changes?'))closePanel()}
 function v14PanelDirty(){const root=document.querySelector('.v14-panel-edit .panel');if(!root)return false;const fields=[...root.querySelectorAll('input,select,textarea')];return fields.some(x=>x.dataset.initialValue!==undefined&&x.value!==x.dataset.initialValue)||(st.v14SplitInitialJSON!=null&&JSON.stringify(st.v14SplitDraft)!==st.v14SplitInitialJSON);}
 // Do not dismiss editors on backdrop taps. Preserve outside/Escape close for read-only popovers.
@@ -1466,14 +1581,24 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelec
 function syncUi(){const e=document.getElementById('sync-status');if(e){e.className='sync-pill '+(SYNC_KIND||'');e.innerHTML=`<span class="v14-sync-mark" aria-hidden="true"></span><span>${escHtml(SYNC_TEXT)}</span>`;e.setAttribute('aria-label',SYNC_TEXT);}}
 // One receipt can settle several expenses; funds may remain in a Venmo wallet.
 function v14SettlementAmount(t){const key=refundKey(t);return (S.refundSettlements||[]).reduce((n,s)=>n+(s.allocations||[]).filter(a=>a.key===key).reduce((v,a)=>v+(+a.amount||0),0),0);}
-function reimbursementOutstanding(t){if(!t?.reimbursement)return 0;const received=S.t.filter(x=>x.reimReceiptFor===refundKey(t)).reduce((n,x)=>n+Math.abs(txnSigned(x)),0);return Math.max(0,Math.round(((+t.reimbursement.expected||0)-received-v14SettlementAmount(t)-(+t.reimbursement.writtenOff||0))*100)/100);}
+// V15: reimbursementOutstanding has one authoritative implementation above.
 function v14Wallet(){return (S.manualAccounts||[]).find(x=>x.id==='manual:venmo'||/^venmo( wallet| balance)?$/i.test(x.name||''));}
 function v14WalletAccount(){S.manualAccounts=S.manualAccounts||[];S.rowmap=S.rowmap||{};let a=v14Wallet();if(!a){a={id:'manual:venmo',name:'Venmo',balance:0,updated:timestampNow()};S.manualAccounts.push(a);}if(!S.rowmap[a.id])S.rowmap[a.id]=72;return a;}
-function v14SettlePanel(){const list=reimbursementRows().filter(t=>reimbursementOutstanding(t)>.005);if(!list.length)return alert('No open reimbursements to settle.');
+
+function v15PickRefund(encoded,checked){
+ const key=decodeURIComponent(encoded);st.v15RefundSelection=st.v15RefundSelection||[];
+ st.v15RefundSelection=checked?[...new Set([...st.v15RefundSelection,key])]:st.v15RefundSelection.filter(x=>x!==key);
+ const chosen=st.v15RefundSelection,amount=reimbursementRows().filter(x=>chosen.includes(refundKey(x))).reduce((n,x)=>n+reimbursementOutstanding(x),0);
+ const btn=document.getElementById('v15RefundPayButton');if(btn){btn.disabled=!chosen.length;btn.textContent=chosen.length?'Record payment · '+$2(amount):'Record payment';}
+}
+function v14SettlePanel(){
+ const selected=st.v15RefundSelection||[],list=reimbursementRows().filter(t=>reimbursementOutstanding(t)>.005&&selected.includes(refundKey(t)));
+ if(!list.length)return alert('Select one or more outstanding reimbursements.');
  st.v14SettleChosen=list.map(t=>refundKey(t));st.v14SettleAmounts=Object.fromEntries(list.map(t=>[refundKey(t),reimbursementOutstanding(t)]));
- openPanel('Settle reimbursements',`<div class="v14-refund-list" id="v14SettleList">${v14SettleRows(list)}</div><div class="row"><b>Total selected</b><b id="v14SettlementTotal" class="v14-refund-sum"></b></div><div class="field"><label>Received into</label><select id="v14SettleMethod" onchange="v14SettleMethodChange()"><option value="venmo">Venmo · Other Accounts</option><option value="cash">Cash · Other Accounts</option><option value="bank">Bank deposit already recorded</option><option value="other">Other account</option></select></div><div id="v14SettleMethodDetails"></div><div class="field"><label>Received on</label><input id="v14SettleDate" type="date" value="${dk(new Date())}"></div><div class="review-actions"><button class="p" style="flex:1" onclick="v14CommitSettlement()">Settle selected</button><button onclick="v14CancelEditor()">Cancel</button></div>`);
- v14SettleMethodChange();v14SettleSum();}
-function v14SettleRows(list){return list.map(t=>{const id=refundKey(t),checked=st.v14SettleChosen.includes(id);return `<div class="v14-refund-pick"><input type="checkbox" aria-label="Settle ${escAttr(t.n)}" ${checked?'checked':''} onchange="v14ChooseSettlement('${encodeURIComponent(id)}',this.checked)"><div><b>${escHtml(tidy(t.n))}</b><div class="mu">${escHtml(t.m)} · ${escHtml(D.c[t.c]?.[0]||'Expense')}</div></div><input type="number" inputmode="decimal" aria-label="Payment for ${escAttr(t.n)}" min="0" max="${reimbursementOutstanding(t)}" step=".01" style="width:87px;height:35px;text-align:right" value="${st.v14SettleAmounts[id]}" onchange="v14SettlementEdit('${encodeURIComponent(id)}',this.value)"></div>`}).join('');}
+ openPanel('Record reimbursement',`<div class="v14-refund-list" id="v14SettleList">${v14SettleRows(list)}</div><div class="row"><b>Received</b><b id="v14SettlementTotal" class="v14-refund-sum"></b></div><div class="field"><label>To account</label><select id="v14SettleMethod" onchange="v14SettleMethodChange()"><option value="venmo">Venmo · Other Accounts</option><option value="cash">Cash · Other Accounts</option><option value="bank">Match existing deposit</option><option value="other">Other account</option></select></div><div id="v14SettleMethodDetails"></div><div class="field"><label>Received on</label><input id="v14SettleDate" type="date" value="${dk(new Date())}"></div><div class="review-actions"><button class="p" style="flex:1" onclick="v14CommitSettlement()">Record payment</button><button onclick="v14CancelEditor()">Cancel</button></div>`);
+ v14SettleMethodChange();v14SettleSum();
+}
+function v14SettleRows(list){return list.map(t=>{const id=refundKey(t),checked=st.v14SettleChosen.includes(id);return `<div class="v14-refund-pick"><input type="checkbox" aria-label="Settle ${escAttr(t.n)}" data-key="${escAttr(id)}" ${checked?'checked':''} onchange="v14ChooseSettlement('${encodeURIComponent(id)}',this.checked)"><div><b>${escHtml(tidy(t.n))}</b><div class="mu">${escHtml(t.m)} · ${escHtml(D.c[t.c]?.[0]||'Expense')}</div></div><input type="number" inputmode="decimal" aria-label="Payment for ${escAttr(t.n)}" min="0" max="${reimbursementOutstanding(t)}" step=".01" style="width:87px;height:35px;text-align:right" value="${st.v14SettleAmounts[id]}" onchange="v14SettlementEdit('${encodeURIComponent(id)}',this.value)"></div>`}).join('');}
 function v14ChooseSettlement(encoded,checked){const key=decodeURIComponent(encoded);st.v14SettleChosen=checked?[...new Set([...st.v14SettleChosen,key])]:st.v14SettleChosen.filter(x=>x!==key);v14SettleSum();}
 function v14SettlementEdit(encoded,value){st.v14SettleAmounts[decodeURIComponent(encoded)]=Number(value);v14SettleSum();}
 function v14SettleSum(){const el=document.getElementById('v14SettlementTotal');if(el)el.textContent=$2(st.v14SettleChosen.reduce((n,k)=>n+(+st.v14SettleAmounts[k]||0),0));}
@@ -1481,32 +1606,85 @@ function v14SettleMethodChange(){const method=document.getElementById('v14Settle
  if(method==='bank'){const pool=S.t.filter(t=>!t.reimReceiptFor&&!t.tr&&!t.pending&&!t.rv&&txnSigned(t)<0&&!S.cm?.[t.m]&&!t.v14SettlementId);el.innerHTML=`<div class="field"><label>Matching deposit</label><select id="v14SettleDeposit"><option value="">Choose a posted deposit</option>${pool.map(t=>`<option value="${S.t.indexOf(t)}">${escHtml(t.d)} · ${escHtml(tidy(t.n))} · ${$2(t.a)}</option>`).join('')}</select></div>`;}
  else if(method==='other'){el.innerHTML=`<div class="field"><label>Account</label><select id="v14SettleOther">${(S.manualAccounts||[]).map(a=>`<option value="${escAttr(a.id)}">${escHtml(a.name)}</option>`).join('')}</select></div>`;}
  else el.innerHTML='';}
-function v14CommitSettlement(){const keys=st.v14SettleChosen||[],allocations=[];for(const key of keys){const t=reimbursementRows().find(x=>refundKey(x)===key),a=+st.v14SettleAmounts[key];if(!t||!Number.isFinite(a)||a<0||a>reimbursementOutstanding(t)+.005)return alert('Check the amounts against the remaining reimbursements.');if(a>.005)allocations.push({key,amount:Math.round(a*100)/100});}
- if(!allocations.length)return alert('Select at least one reimbursement amount.');const date=document.getElementById('v14SettleDate')?.value,month=mk(date||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(date||'')||S.cm?.[month])return alert('Choose a received date in an open month.');const method=document.getElementById('v14SettleMethod')?.value,total=Math.round(allocations.reduce((n,x)=>n+x.amount,0)*100)/100;
+
+function v14CommitSettlement(){
+ document.querySelectorAll('#v14SettleList .v14-refund-pick').forEach(el=>{const checked=el.querySelector('input[type=checkbox]'),amount=el.querySelector('input[type=number]');if(!checked||!amount)return;const key=checked.dataset.key;if(key){v14ChooseSettlement(encodeURIComponent(key),checked.checked);v14SettlementEdit(encodeURIComponent(key),amount.value);}});
+ const keys=st.v14SettleChosen||[],allocations=[];
+ for(const key of keys){const item=reimbursementRows().find(x=>refundKey(x)===key),a=v15Cents(st.v14SettleAmounts?.[key]);
+  if(!item||a==null||a<0||a>Math.round(reimbursementOutstanding(item)*100))return alert('Check the payment amounts.');
+  if(a>0)allocations.push({key,amount:a/100});
+ }
+ if(!allocations.length)return alert('Select at least one payment amount.');
+ const date=document.getElementById('v14SettleDate')?.value,month=mk(date||'');
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date||'')||S.cm?.[month])return alert('Choose a received date in an open month.');
+ const method=document.getElementById('v14SettleMethod')?.value,totalCents=allocations.reduce((n,x)=>n+Math.round(x.amount*100),0),total=totalCents/100;
  let wallet=null,deposit=null;
- if(method==='bank'){deposit=S.t[+document.getElementById('v14SettleDeposit')?.value];if(!deposit||deposit.v14SettlementId||deposit.tr||deposit.reimReceiptFor||S.cm?.[deposit.m]||Math.abs(txnSigned(deposit)-(-total))>.01)return alert('Choose an unused incoming bank deposit matching '+$2(total)+'. Split larger deposits first.');}
- else if(method==='venmo')wallet=v14WalletAccount();
+ if(method==='bank'){
+  const raw=document.getElementById('v14SettleDeposit')?.value;
+  if(raw==null||raw==='')return alert('Choose a matching deposit.');
+  deposit=S.t[Number(raw)];
+  if(!deposit||deposit.v14SettlementId||deposit.tr||deposit.reimReceiptFor||S.cm?.[deposit.m]||Math.abs(txnSigned(deposit)+total)>.005)return alert('Choose an unused deposit for exactly '+$2(total)+'.');
+ }else if(method==='venmo')wallet=v14WalletAccount();
  else if(method==='cash'){wallet=(S.manualAccounts||[]).find(a=>/^cash( wallet)?$/i.test(a.name||''));if(!wallet){wallet={id:'manual:cashwallet',name:'Cash wallet',balance:0,updated:timestampNow()};S.manualAccounts.push(wallet);}S.rowmap[wallet.id]=72;}
- else {wallet=(S.manualAccounts||[]).find(a=>a.id===document.getElementById('v14SettleOther')?.value);if(!wallet)return alert('Select a manual account to receive funds.');}
+ else{wallet=(S.manualAccounts||[]).find(a=>a.id===document.getElementById('v14SettleOther')?.value);if(!wallet)return alert('Choose an account.');}
  const id='settlement:'+timestampNow()+':'+Math.random().toString(36).slice(2,7);S.refundSettlements=S.refundSettlements||[];
  S.refundSettlements.push({id,date,month,method,accountId:wallet?.id||deposit?.aid||'',depositPid:deposit?.pid||'',total,allocations,createdAt:timestampNow()});
  if(wallet){wallet.balance=Math.round(((+wallet.balance||0)+total)*100)/100;wallet.updated=timestampNow();}
  if(deposit){deposit.v14SettlementId=id;deposit.reimReceiptFor='settlement:'+id;deposit.rv=0;actualTouched(deposit.m);}
- actualTouched(month);closePanel();save();go();}
+ const remaining=allocations.map(x=>({t:reimbursementRows().find(t=>refundKey(t)===x.key),key:x.key}))
+  .map(x=>({...x,left:reimbursementOutstanding(x.t)})).filter(x=>x.left>.005);
+ // The default choice is KEEP OUTSTANDING. Do not silently write off short payments.
+ if(remaining.length){const unpaid=Math.round(remaining.reduce((n,x)=>n+x.left,0)*100)/100;
+  if(confirm('Payment recorded. Write off the remaining '+$2(unpaid)+'?\nOK: expense in '+currentMonth()+'.\nCancel: keep it outstanding.')){
+   const writeMonth=currentMonth();
+   if(S.cm?.[writeMonth])alert('Current month is closed. Remaining reimbursement stays outstanding.');
+   else for(const {t,left,key} of remaining){
+    const cents=Math.round(left*100);if(!cents)continue;
+    S.t.push({d:dk(new Date()),m:writeMonth,n:'Unrecovered reimbursement · '+tidy(t.n),a:cents/100,signed:cents/100,c:t.c,rv:0,tr:0,manual:1,pending:false,writeoffFor:key});
+    t.reimbursement.writtenOff=Math.round((Number(t.reimbursement.writtenOff||0)*100+cents))/100;
+    actualTouched(writeMonth);
+   }
+  }
+ }
+ st.v15RefundSelection=[];actualTouched(month);closePanel();save();go();
+}
 function v14SettlementHistory(){return (S.refundSettlements||[]).slice(-12).reverse().map(s=>`<div class="row"><span>${escHtml(s.date)} · ${escHtml(s.method)} · ${(s.allocations||[]).length} expenses</span><b>${$2(s.total)}</b></div>`).join('')||'<div class="mu">No settlements yet.</div>';}
-function reimbursementCard(){const outstanding=reimbursementRows().filter(t=>reimbursementOutstanding(t)>.005),amount=outstanding.reduce((s,t)=>s+reimbursementOutstanding(t),0);return `<details class="card" ${st.openTiles?.reimbursements?'open':''} ontoggle="st.openTiles.reimbursements=event.currentTarget.open"><summary class="tile-summary"><div class="action-top"><b>Reimbursements</b><span class="chip">${outstanding.length} · ${$2(amount)}</span></div></summary><div class="action-top" style="margin-top:10px"><b>Outstanding</b><button class="smallbtn p" onclick="v14SettlePanel()" ${outstanding.length?'':'disabled'}>✓ Settle selected</button></div>${outstanding.map(t=>`<div class="row"><span><b>${escHtml(tidy(t.n))}</b><div class="mu">${escHtml(t.m)} · ${escHtml(D.c[t.c]?.[0]||'Expense')}</div></span><span><b>${$2(reimbursementOutstanding(t))}</b><button class="smallbtn" onclick="writeOffRefund('${encodeURIComponent(refundKey(t))}')">Write off</button></span></div>`).join('')||'<div class="mu">Nothing outstanding.</div>'}<div class="sec">Recent settlements</div>${v14SettlementHistory()}</details>`;}
+
+function reimbursementCard(){
+ const outstanding=reimbursementRows().filter(t=>reimbursementOutstanding(t)>.005),amount=outstanding.reduce((s,t)=>s+reimbursementOutstanding(t),0),selection=st.v15RefundSelection||[];
+ const chosen=outstanding.filter(t=>selection.includes(refundKey(t))),total=chosen.reduce((n,t)=>n+reimbursementOutstanding(t),0);
+ return `<details class="card v15-refunds" ${st.openTiles?.reimbursements?'open':''} ontoggle="st.openTiles.reimbursements=event.currentTarget.open"><summary class="tile-summary"><div class="action-top"><b>Reimbursements</b><span class="chip">${outstanding.length} · ${$2(amount)}</span></div></summary>
+ <div class="v15-refund-toolbar"><button class="smallbtn" onclick="v15RefundSelectAll(${outstanding.length>0&&chosen.length===outstanding.length?'false':'true'})">${outstanding.length>0&&chosen.length===outstanding.length?'Clear selection':'Select all'}</button><button class="p smallbtn" id="v15RefundPayButton" onclick="v14SettlePanel()" ${chosen.length?'':'disabled'}>${chosen.length?'Record payment · '+$2(total):'Record payment'}</button></div>
+ ${outstanding.map(t=>{const key=refundKey(t),id=encodeURIComponent(key),checked=selection.includes(key);return `<div class="v15-refund-item"><input type="checkbox" aria-label="Select ${escAttr(t.n)}" ${checked?'checked':''} onchange="v15PickRefund('${id}',this.checked)"><div class="v15-refund-info"><b>${escHtml(tidy(t.n))}</b><div class="mu">${escHtml(t.m)} · ${escHtml(D.c[t.c]?.[0]||'Expense')}</div></div><b>${$2(reimbursementOutstanding(t))}</b><details class="v15-refund-actions"><summary aria-label="More reimbursement actions" title="More reimbursement actions">⋯</summary><button class="smallbtn" onclick="writeOffRefund('${id}')">Write off</button></details></div>`;}).join('')||'<div class="mu" style="padding:12px 0">Nothing outstanding.</div>'}
+ <details class="v15-settlement-history"><summary>Recent payments</summary>${v14SettlementHistory()}</details></details>`;
+}
+function v15RefundSelectAll(yes){st.v15RefundSelection=yes?reimbursementRows().filter(t=>reimbursementOutstanding(t)>.005).map(t=>refundKey(t)):[];go();}
 // A bank deposit tagged to an entire settlement is not income or a second reimbursement.
 function signedCategoryAmount(t){if(t.reimReceiptFor||t.v14SettlementId)return 0;const kind=D.c[t.c]?.[1];if(!kind)return 0;const signed=txnSigned(t);let val=kind==='i'?-signed:signed;if('fad'.includes(kind)&&t.reimbursement?.expected&&signed>0&&reimbursementAllocatedMonth(t)===t.m)val-=Math.min(Math.max(0,+t.reimbursement.expected||0),Math.abs(signed));return val;}
 // Suggestions prompt only after repeated reviews, with editable and inspectable matches.
 function v14RuleNormalized(t){return tidy(t.n).toLowerCase().replace(/\s+/g,' ').trim();}
 function v14RuleMatching(k,accountId='',direction=''){if(!String(k||'').trim())return [];return S.t.filter(t=>v14RuleNormalized(t).includes(String(k||'').toLowerCase())&&(!accountId||t.aid===accountId)&&(!direction||Number(t.signed)===0||((Number(t.signed)>0?'out':'in')===direction)));}
-function v14MaybeSuggestRule(t){if(S.cm?.[t.m]||t.tr||t.pairedWith)return false;const k=v14RuleNormalized(t),record=S.fx?.[k];if(!k||k.length<3||!record||record.n<2||S.ruleDismissals?.[k]||S.rl.some(r=>String(r.k).toLowerCase()===k))return false;
- st.pendingRule={k,c:t.c,accountId:t.aid||'',direction:Number(t.signed)>0?'out':'in'};return true;}
-function v14OpenRuleSuggestion(data){if(!data)return;openPanel('Suggested rule',`<div class="field"><label>Merchant / description contains</label><input id="v14RuleMatch" value="${escAttr(data.k)}" oninput="v14UpdateRulePreview()"></div><div class="picker-grid"><div class="field"><label>Type</label><select id="v14RuleType" onchange="v14RuleTypeChange()"><option value="category">Category</option><option value="transfer">Transfer / payment</option></select></div><div class="field"><label>Source account</label><select id="v14RuleAccount" onchange="v14UpdateRulePreview()"><option value="">Any account</option>${effectiveAccounts().map(a=>`<option value="${escAttr(a.id)}" ${data.accountId===a.id?'selected':''}>${escHtml(a.displayName)}</option>`).join('')}</select></div></div><div class="field" id="v14RuleTarget"><label>Category</label><select id="v14RuleCategory">${v14OrdinaryCats('adjustment').map(({c,i})=>`<option value="${i}" ${data.c===i?'selected':''}>${escHtml(c[0])}</option>`).join('')}</select></div><div class="field"><label>Apply</label><select id="v14RuleApply" onchange="v14UpdateRulePreview()"><option value="future">Future transactions only</option><option value="open">Future + unreviewed open-month transactions</option></select></div><div id="v14RulePreview" class="v14-rule-match"></div><div class="review-actions"><button class="p" style="flex:1" onclick="v14CreateRule()">Create rule</button><button onclick="v14DismissRule('${encodeURIComponent(data.k)}')">Not now</button></div>`);v14UpdateRulePreview()}
-function v14RuleTypeChange(){const type=document.getElementById('v14RuleType')?.value,el=document.getElementById('v14RuleTarget');if(!el)return;el.innerHTML=type==='transfer'?`<label>Transfer destination</label><select id="v14RuleDest">${v14TransferOpts('')}</select>`:`<label>Category</label><select id="v14RuleCategory">${v14OrdinaryCats('adjustment').map(({c,i})=>`<option value="${i}">${escHtml(c[0])}</option>`).join('')}</select>`;v14UpdateRulePreview()}
+function v14MaybeSuggestRule(t){
+ if(S.cm?.[t.m]||t.pairedWith||(t.tr&&Number(t.signed)<0))return false;
+ const k=v14RuleNormalized(t),record=S.fx?.[k];
+ if(!k||k.length<3||!record||record.n<2||S.ruleDismissals?.[k]||S.rl.some(r=>String(r.k).toLowerCase()===k))return false;
+ st.pendingRule={k,c:t.c,dest:t.tr?t.dest||'':'',type:t.tr?'transfer':D.c[t.c]?.[1]==='i'?'income':'expense',accountId:t.aid||'',direction:Number(t.signed)>0?'out':'in'};
+ return true;
+}
+function v14OpenRuleSuggestion(data){
+ if(!data)return;
+ const type=data.type|| (data.dest?'transfer':D.c[data.c]?.[1]==='i'?'income':'expense');
+ openPanel('Suggested rule',`<div class="field"><label>Merchant / description contains</label><input id="v14RuleMatch" value="${escAttr(data.k)}" oninput="v14UpdateRulePreview()"></div><div class="picker-grid"><div class="field"><label>Type</label><select id="v14RuleType" onchange="v14RuleTypeChange()">${[['expense','Expense'],['income','Income'],['transfer','Transfer']].map(([v,n])=>`<option value="${v}" ${type===v?'selected':''}>${n}</option>`).join('')}</select></div><div class="field"><label>Source account</label><select id="v14RuleAccount" onchange="v14UpdateRulePreview()"><option value="">Any account</option>${effectiveAccounts().map(a=>`<option value="${escAttr(a.id)}" ${data.accountId===a.id?'selected':''}>${escHtml(a.displayName)}</option>`).join('')}</select></div></div><div class="field" id="v14RuleTarget"></div><div class="field"><label>Apply</label><select id="v14RuleApply" onchange="v14UpdateRulePreview()"><option value="future">Future transactions only</option><option value="open">Future + unreviewed open-month transactions</option></select></div><div id="v14RulePreview" class="v14-rule-match"></div><div class="review-actions"><button class="p" style="flex:1" onclick="v14CreateRule()">Create rule</button><button onclick="v14DismissRule('${encodeURIComponent(data.k)}')">Not now</button></div>`);
+ v14RuleTypeChange(data);
+}
+function v14RuleTypeChange(data){
+ const type=document.getElementById('v14RuleType')?.value,el=document.getElementById('v14RuleTarget');if(!el)return;
+ el.innerHTML=type==='transfer'?`<label>Transfer destination</label><select id="v14RuleDest">${v14TransferOpts(data?.dest||'')}</select>`:`<label>Category</label><select id="v14RuleCategory">${v14OrdinaryCats(type).map(({c,i})=>`<option value="${i}" ${data?.c===i?'selected':''}>${escHtml(c[0])}</option>`).join('')}</select>`;
+ v14UpdateRulePreview();
+}
 function v14RuleConditions(){return {k:document.getElementById('v14RuleMatch')?.value.trim().toLowerCase()||'',accountId:document.getElementById('v14RuleAccount')?.value||'',type:document.getElementById('v14RuleType')?.value,apply:document.getElementById('v14RuleApply')?.value};}
 function v14UpdateRulePreview(){const x=v14RuleConditions(),rows=v14RuleMatching(x.k,x.accountId),eligible=rows.filter(t=>!S.cm?.[t.m]&&!!t.rv&&!t.pending&&!t.pairedWith),total=eligible.reduce((n,t)=>n+Math.abs(txnSigned(t)),0),el=document.getElementById('v14RulePreview');if(!el)return;el.innerHTML=`<b>${eligible.length} unreviewed matches · ${$2(total)}</b><div class="mu">${x.apply==='future'?'Future only; existing entries unchanged.':'Eligible open-month entries can be updated after saving.'}</div>${rows.slice(0,100).map(t=>`<div class="row"><span>${escHtml(t.d)} · ${escHtml(tidy(t.n))}</span><span>${$2(t.a)} ${S.cm?.[t.m]?'🔒':''}</span></div>`).join('')||'<div class="mu">No matching transactions.</div>'}${rows.length>100?`<div class="mu">+${rows.length-100} more matching transactions</div>`:''}`;}
-function v14CreateRule(){const x=v14RuleConditions(),dest=x.type==='transfer'?document.getElementById('v14RuleDest')?.value:'',c=x.type==='transfer'?savingsCategoryForDestination(dest):Number(document.getElementById('v14RuleCategory')?.value);if(x.k.length<3||x.type==='transfer'&&!dest||x.type!=='transfer'&&!v14OrdinaryCats('adjustment').some(z=>z.i===c))return alert('Enter a rule pattern and valid destination/category.');if(S.rl.some(r=>String(r.k).toLowerCase()===x.k&&String(r.accountId||'')===x.accountId))return alert('A matching rule already exists. Edit the existing rule first.');
+function v14CreateRule(){const x=v14RuleConditions(),dest=x.type==='transfer'?document.getElementById('v14RuleDest')?.value:'',c=x.type==='transfer'?savingsCategoryForDestination(dest):Number(document.getElementById('v14RuleCategory')?.value);if(x.k.length<3||x.type==='transfer'&&!dest||x.type!=='transfer'&&!v14OrdinaryCats(x.type).some(z=>z.i===c))return alert('Enter a rule pattern and valid destination/category.');if(S.rl.some(r=>String(r.k).toLowerCase()===x.k&&String(r.accountId||'')===x.accountId))return alert('A matching rule already exists. Edit the existing rule first.');
  const r={k:x.k,lo:'',hi:'',c:c>=0?c:ci('Misc'),dest:dest||null,accountId:x.accountId,ok:true,createdAt:timestampNow()};S.rl.unshift(r);if(x.apply==='open'){for(const t of v14RuleMatching(x.k,x.accountId)){if(t.rv&&!t.pending&&!S.cm?.[t.m]&&!t.pairedWith){if(dest){if(Number(t.signed)>0){t.tr=1;t.dest=dest;t.countTransfer=savingsCategoryForDestination(dest)>=0;t.rv=0;}}else{t.c=c;t.tr=0;t.rv=0;}actualTouched(t.m);}}}st.pendingRule=null;closePanel();save();go();}
 function v14DismissRule(encoded){const k=decodeURIComponent(encoded);S.ruleDismissals=S.ruleDismissals||{};S.ruleDismissals[k]=timestampNow();st.pendingRule=null;closePanel();save();go();}
 // Spreadsheet-native Budget editing. Drafts never affect forecast or sync until Save.
@@ -1547,8 +1725,30 @@ async function v14ReloadSpreadsheet(){
  setSync('Refreshing spreadsheet…','busy');if(!await push())return;await boot(true);
  if(st.t==='Overview')go();
 }
-function v14OverviewCurrent(){if(st.v14OverviewSheet==='budget'){const scroller=document.querySelector('.overview-table-wrap'),th=[...document.querySelectorAll('.overview-table th')].find(x=>x.textContent.includes(currentMonth()));if(scroller&&th)scroller.scrollLeft=Math.max(0,th.offsetLeft-scroller.clientWidth/2);}else v12FocusCurrent();}
-function renderOverview(){if(st.t!=='Overview')return;const all=projectedPoints(),grid=document.getElementById('v12OverviewGrid'),chart=document.getElementById('v12OverviewChart');if(grid){const old=grid.querySelector('.overview-table-wrap'),left=old?.scrollLeft||0,top=old?.scrollTop||0;grid.innerHTML=st.v14OverviewSheet==='budget'?v14BudgetGrid():overviewGrid(all);const next=grid.querySelector('.overview-table-wrap');if(next){next.scrollLeft=left;next.scrollTop=top;}}if(chart)chart.innerHTML=overviewSvg(all);const toggle=document.querySelector('.v12-chart-smooth');if(toggle){toggle.textContent='3-mo average: '+(st.overviewSmoothing?'On':'Off');toggle.setAttribute('aria-pressed',String(!!st.overviewSmoothing));}v14BudgetStatus();drawOverviewSlider();}
+
+function v14OverviewCurrent(){
+ const scroll=document.querySelector('#v12OverviewGrid .overview-table-wrap');if(!scroll)return;
+ const cells=[...scroll.querySelectorAll('thead th')],index=cells.findIndex(th=>th.innerText.includes(currentMonth()));
+ if(index<0)return;
+ const cell=cells[index],frozenWidth=cells[0]?.offsetWidth||0,visibleCenter=(scroll.clientWidth+frozenWidth)/2,left=Math.max(0,cell.offsetLeft-visibleCenter+cell.offsetWidth/2);
+ scroll.scrollLeft=left;
+ const all=futureMonths(),idx=all.indexOf(planToday());if(idx>=0){st.overviewRange={start:Math.max(0,idx-5),end:Math.min(all.length-1,idx+7)};
+  const chart=document.getElementById('v12OverviewChart');if(chart)chart.innerHTML=overviewSvg(projectedPoints());drawOverviewSlider();}
+}
+
+function renderOverview(){
+ if(st.t!=='Overview')return;
+ const all=projectedPoints(),chart=document.getElementById('v12OverviewChart');
+ if(chart)chart.innerHTML=overviewSvg(all);
+ const toggle=document.querySelector('.v12-chart-smooth');if(toggle){toggle.textContent='3-mo average: '+(st.overviewSmoothing?'On':'Off');toggle.setAttribute('aria-pressed',String(!!st.overviewSmoothing));}
+ drawOverviewSlider();
+}
+function v15RefreshOverviewGrid(){
+ const grid=document.getElementById('v12OverviewGrid');if(!grid)return;
+ const old=grid.querySelector('.overview-table-wrap'),left=old?.scrollLeft||0,top=old?.scrollTop||0;
+ grid.innerHTML=st.v14OverviewSheet==='budget'?v14BudgetGrid():overviewGrid(projectedPoints());
+ const next=grid.querySelector('.overview-table-wrap');if(next){next.scrollLeft=left;next.scrollTop=top;}
+}
 // Ensure every sheet-backed budget state is re-read from Google Sheet after successful writes.
 let v14PushInFlight=null;
 async function push(){if(!CFG.u){setSync('Saved on this device','bad');return false;}if(v14PushInFlight)return v14PushInFlight;
@@ -1569,7 +1769,7 @@ function v14ProjectedCash(m){if(m!==currentMonth()||S.cm?.[m])return null;const 
 function dash(){const root=document.createElement('div');root.innerHTML=v13Dash();const cash=root.querySelector('.tiles>.card:last-child');const value=v14ProjectedCash(st.m);if(cash&&value!=null){cash.insertAdjacentHTML('beforeend',`<div class="tile-small" style="margin-top:9px;border-top:1px solid var(--ln);padding-top:7px">Budget-based month-end <b style="color:${value<0?'var(--red)':'var(--grn)'}">${$(value)}</b></div>`);}if(st.m!==currentMonth()){const accountCard=[...root.querySelectorAll('.card')].find(e=>e.textContent.includes('Accounts & Balances'));if(accountCard)accountCard.outerHTML=v14AccountHistoryCard(st.m);}return root.innerHTML;}
 // Keep sync status errors visible in Settings with formula/mapping warnings.
 function v14HealthCard(){const invalid=D?.dataWarnings||[],unmapped=(D?.budgetFormulaCells?Object.values(D.budgetFormulaCells).reduce((n,map)=>n+Object.values(map).filter(v=>v.formula&&!v.mapped).length,0):null),pending=S.t.filter(t=>t.pending&&!t.manuallyConfirmed).length,review=S.t.filter(t=>t.rv&&!t.ig).length;
- return `<div class="card"><b>Sync &amp; Data Health</b><div class="row"><span>Current sync</span><b>${escHtml(SYNC_TEXT)}</b></div><div class="row"><span>Unreviewed transactions</span><b>${review}</b></div><div class="row"><span>Unconfirmed pending</span><b>${pending}</b></div><div class="row"><span>Spreadsheet formula errors</span><b style="color:${invalid.length?'var(--red)':'var(--grn)'}">${invalid.length}</b></div><div class="row"><span>Protected formula inputs</span><b>${unmapped==null?'Not checked':unmapped}</b></div>${(D.budgetMappingWarnings||[]).map(x=>`<div class="warn r">${escHtml(x)}</div>`).join('')}<div class="review-actions"><button class="smallbtn p" onclick="boot(true)">↻ Read spreadsheet</button><button class="smallbtn" onclick="push()">Retry save</button></div></div>`;}
+ return `<div class="card"><b>Sync &amp; Data Health</b><div class="mu">The Budg · V15.0</div><div class="row"><span>Current sync</span><b>${escHtml(SYNC_TEXT)}</b></div><div class="row"><span>Unreviewed transactions</span><b>${review}</b></div><div class="row"><span>Unconfirmed pending</span><b>${pending}</b></div><div class="row"><span>Spreadsheet formula errors</span><b style="color:${invalid.length?'var(--red)':'var(--grn)'}">${invalid.length}</b></div><div class="row"><span>Protected formula inputs</span><b>${unmapped==null?'Not checked':unmapped}</b></div>${(D.budgetMappingWarnings||[]).map(x=>`<div class="warn r">${escHtml(x)}</div>`).join('')}<div class="review-actions"><button class="smallbtn p" onclick="boot(true)">↻ Read spreadsheet</button><button class="smallbtn" onclick="push()">Retry save</button></div></div>`;}
 function settings(){return v14HealthCard()+v13Settings();}
 // Browsers with previously closed historical months should use their verified snapshots.
 function v14AccountHistoryFor(m){return (S.accountBalanceHistory||{})[m]||null;}
