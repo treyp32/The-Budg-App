@@ -371,6 +371,9 @@ nav .tabs{margin-inline:auto;grid-template-columns:repeat(5,minmax(0,1fr));max-w
 .v16-issue{font-size:12px;padding:8px 0;border-top:1px solid var(--ln)}
 .v16-issue b{font-size:12px}
 @media(max-width:430px){.pie-legend>span{align-items:start}.pie-legend>span>b{font-size:10px}.v16-sublegend{font-size:9px}.v16-split-top{grid-template-columns:minmax(0,1fr) 93px 30px}}
+.sync-pill{white-space:normal;overflow-wrap:anywhere;max-width:min(100%,560px)}
+.v16-budget-recovery{flex:none;background:color-mix(in srgb,var(--bl) 10%,var(--fld));border-color:var(--bl)}
+.top:has(>#sync-status){flex-wrap:wrap;justify-content:flex-start}
 </style></head><body><main id="m"></main><nav id="n"></nav><div id="panelHost"></div>
 <script>
 
@@ -768,11 +771,18 @@ function bud(){
  let html=`<div class="card sticky"><div class="row"><b>Net income</b><b id="ni"></b></div><div class="row"><b>Cash Flow · after saving &amp; investing</b><b id="na"></b></div></div><p class="mu">Edit ${escHtml(mm)} budgets. The summary stays pinned and recalculates as you type.</p>`;
  let kind=null;
  D.c.forEach((c,i)=>{if(c[1]!==kind){if(kind)html+='</div>';kind=c[1];html+=`<div class="budget-section ${kind}"><div class="sec" style="margin:0 0 5px">${SN[kind]}</div>`;}
- html+=`<div class="row"><span style="min-width:0;flex:1"><b style="font-size:14px;font-weight:650">${escHtml(c[0])}</b><br><span class="mu">Prev. 3 months ${prev3.map(v=>v?$2(v[i]):'—').join(', ')}</span></span>${i===tithingIndex()&&monthIndex(mm)>=monthIndex(currentMonth())?`<div style="text-align:right"><b>${$2(b[i])}</b><div class="mu">10% deposited wages + $20 · automatic</div></div>`:`<input class="n" data-budget-index="${i}" inputmode="decimal" value="${b[i]??0}" aria-label="Budget for ${escAttr(c[0])}" onchange="sb(${i},this.value)">`}</div>`;});
+ html+=`<div class="row"><span style="min-width:0;flex:1"><b style="font-size:14px;font-weight:650">${escHtml(c[0])}</b><br><span class="mu">Prev. 3 months ${prev3.map(v=>v?$2(v[i]):'—').join(', ')}</span></span>${i===tithingIndex()&&monthIndex(mm)>=monthIndex(currentMonth())?`<div style="text-align:right"><b>${$2(b[i])}</b><div class="mu">10% deposited wages + $20 · automatic</div></div>`:!v14BudgetEditable(mm,i)?`<div style="text-align:right"><b>${$2(b[i])}</b><div class="mu">${D.budgetFormulaCells?.[mm]?.[i]?.formula?'Formula protected':'Historical / read-only'}</div></div>`:`<input class="n" data-budget-index="${i}" inputmode="decimal" value="${b[i]??0}" aria-label="Budget for ${escAttr(c[0])}" onchange="sb(${i},this.value)">`}</div>`;});
  if(kind)html+='</div>';setTimeout(nn,0);return html;
 }
 function nn(){const ni=document.getElementById('ni'),na=document.getElementById('na');if(!ni||!na)return;const t=T(B(st.m));ni.innerHTML=`<span style="color:${netColor(t.net)}">${$(t.net)}</span>`;na.textContent=$(t.cash)}
-function sb(i,x){if(!hasBudget(st.m)||i===tithingIndex())return;S.b[st.m]=[...B(st.m)];S.b[st.m][i]=parseFloat(x)||0;S.bEditCells=S.bEditCells||{};S.bEditCells[st.m]=S.bEditCells[st.m]||{};S.bEditCells[st.m][i]={before:D.b?.[st.m]?.[i],value:S.b[st.m][i]};save();nn()}
+function sb(i,x){
+ if(!hasBudget(st.m)||i===tithingIndex())return;
+ if(!v14BudgetEditable(st.m,i)){alert('This budget cell is protected or belongs to a past/closed month. Edit the formula input in Sheets or create a verified formula input mapping.');go();return;}
+ const value=Number(x);if(String(x).trim()===''||!Number.isFinite(value)||value<0){alert('Enter a valid budget amount (zero or greater).');go();return;}
+ S.b[st.m]=[...B(st.m)];S.b[st.m][i]=value;
+ S.bEditCells=S.bEditCells||{};S.bEditCells[st.m]=S.bEditCells[st.m]||{};
+ S.bEditCells[st.m][i]={before:D.b?.[st.m]?.[i],value};save();nn();
+}
 function cp(){const nx=MS[MS.indexOf(st.m)+1];if(!nx)return alert('No next month is available in the loaded budget.');S.b[nx]=[...B(st.m)];save();st.m=nx;go()}
 function cpall(){const ix=MS.indexOf(st.m);if(ix<0)return;MS.slice(ix+1).forEach(m=>S.b[m]=[...B(st.m)]);save();alert('Applied '+st.m+' budget to all future months currently loaded.');go()}
 function avg3(){const ix=MS.indexOf(st.m),prev=MS.slice(Math.max(0,ix-3),ix);if(prev.length<1)return alert('No previous months are available.');S.b[st.m]=D.c.map((_,i)=>Math.round(prev.reduce((s,m)=>s+(+(S.lv[m]?tx(m,i):A(m)[i])||0),0)/prev.length*100)/100);save();go()}
@@ -1120,7 +1130,7 @@ function v11Go(){
  if(!views[st.t])st.t='Dashboard';
  const V=views[st.t](),monthViews=['Dashboard','Actuals','Transactions','Budget'].includes(st.t);
  const GEAR='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.65 1.65 0 0 0 15 19.4a1.65 1.65 0 0 0-1.4 1.64V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 8 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15 1.65 1.65 0 0 0 3 13.6H2.9a2 2 0 1 1 0-4H3A1.65 1.65 0 0 0 4.6 8a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1.4-1.64V2.9a2 2 0 1 1 4 0V3A1.65 1.65 0 0 0 16 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.64 1.4H21a2 2 0 1 1 0 4h-.09A1.65 1.65 0 0 0 19.4 15Z"/></svg>';
- m.innerHTML=`<div class="eyebrow">THE BUDG</div><div class="top" style="gap:8px;margin:0 0 11px"><h1>${st.t==='Dashboard'?'Dashboard':st.t}</h1><div class="head-control">${monthViews?`<div class="month-nav"><button class="smallbtn" aria-label="Previous month" onclick="changeSelectedMonth(-1)">‹</button><button class="month-trigger" aria-label="Choose month" onclick="openMonthPicker()"><b>${escHtml(st.m)}</b><small>${isFuture(st.m)?'Projected':st.m===currentMonth()?'Current · live':'Historical'}</small></button><button class="smallbtn" aria-label="Next month" onclick="changeSelectedMonth(1)">›</button><button class="month-now smallbtn" onclick="returnCurrentMonth()">Current Month</button></div>`:''}${st.t!=='Settings'?`<button class="gear" onclick="st.t='Settings';go()" aria-label="Settings" title="Settings">${GEAR}</button>`:st.t==='Settings'?`<button class="smallbtn" onclick="st.t='Dashboard';go()">← Dash</button>`:''}<button class="smallbtn" onclick="setTheme(THEME==='dark'?'light':'dark')" title="Toggle theme" aria-label="Toggle theme">◐</button></div></div><div class="top" style="margin-bottom:6px"><span id="sync-status" class="sync-pill ${SYNC_KIND}">${escHtml(SYNC_TEXT)}</span>${SYNC_KIND==='bad'?'<button class="smallbtn" onclick="push()">Retry</button>':''}</div>`+V+(st.t==='Dashboard'?aiInsights():'');
+ m.innerHTML=`<div class="eyebrow">THE BUDG</div><div class="top" style="gap:8px;margin:0 0 11px"><h1>${st.t==='Dashboard'?'Dashboard':st.t}</h1><div class="head-control">${monthViews?`<div class="month-nav"><button class="smallbtn" aria-label="Previous month" onclick="changeSelectedMonth(-1)">‹</button><button class="month-trigger" aria-label="Choose month" onclick="openMonthPicker()"><b>${escHtml(st.m)}</b><small>${isFuture(st.m)?'Projected':st.m===currentMonth()?'Current · live':'Historical'}</small></button><button class="smallbtn" aria-label="Next month" onclick="changeSelectedMonth(1)">›</button><button class="month-now smallbtn" onclick="returnCurrentMonth()">Current Month</button></div>`:''}${st.t!=='Settings'?`<button class="gear" onclick="st.t='Settings';go()" aria-label="Settings" title="Settings">${GEAR}</button>`:st.t==='Settings'?`<button class="smallbtn" onclick="st.t='Dashboard';go()">← Dash</button>`:''}<button class="smallbtn" onclick="setTheme(THEME==='dark'?'light':'dark')" title="Toggle theme" aria-label="Toggle theme">◐</button></div></div><div class="top" style="margin-bottom:6px"><span id="sync-status" class="sync-pill ${SYNC_KIND}">${escHtml(SYNC_TEXT)}</span>${SYNC_KIND==='bad'?(st.v16BudgetSyncConflict?'<button class="smallbtn v16-budget-recovery" onclick="v16RecoverBudgetSync()">Resolve Budget sync</button>':'<button class="smallbtn" onclick="push()">Retry</button>'):''}</div>`+V+(st.t==='Dashboard'?aiInsights():'');
  const ICONS={Overview:'<path d="M3 17l6-6 4 3 8-9"/><path d="M15 5h6v6"/>',Dashboard:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',Actuals:'<path d="M8 6h13M8 12h13M8 18h13"/><path d="m2 6 2 2 3-4M2 12l2 2 3-4M2 18l2 2 3-4"/>',Transactions:'<path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4"/>',Budget:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18M16 15h2"/>',Forecast:'<path d="M3 17l6-6 4 3 8-9"/><path d="M15 5h6v6"/>'};
  const tabs=['Dashboard','Actuals','Transactions','Budget','Overview','Forecast'];const reviewCount=S.t.filter(t=>t.m===currentMonth()&&!t.ig&&(t.rv||t.pending)).length;
  n.innerHTML=`<div class="tabs">${tabs.map(t=>`<button class="${st.t===t?'on':''}" onclick="st.t='${t}';go()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[t]}</svg><span>${t==='Dashboard'?'Dash':t==='Transactions'?'Txns':t}</span>${t==='Transactions'&&reviewCount?`<span class="review-dot" aria-label="${reviewCount} transactions to review">${reviewCount>99?'99+':reviewCount}</span>`:''}</button>`).join('')}</div>`;
@@ -1400,7 +1410,15 @@ function v12Plan(){
 }
 function v12SubscriptionBudgetTotal(){return (S.subscriptions||[]).filter(x=>x.countSubscription).reduce((sum,x)=>sum+subscriptionHigh(x),0)}
 function v12SubscriptionBudgetWidget(){const sum=v12SubscriptionBudgetTotal(),i=D.c.findIndex(x=>/subscription/i.test(x[0])&&'fad'.includes(x[1]));if(i<0)return '';return `<div class="card"><b>Subscription budget from recurring payments</b><div class="row"><span>Checked subscriptions</span><b>${$2(sum)} / month</b></div><div class="row"><span>Current Budget target</span><b>${$2(B(st.m)[i]||0)}</b></div><p class="mu">Only payments with “Count toward Subscriptions” enabled are included. This is a suggested target; your Budget changes only after confirmation.</p><button class="smallbtn" onclick="v12ApplySubscriptionBudget(${i})" ${S.cm?.[st.m]?'disabled':''}>Use this target for ${escHtml(st.m)} Budget</button></div>`}
-function v12ApplySubscriptionBudget(i){const mm=st.m,target=v12SubscriptionBudgetTotal();if(S.cm?.[mm])return alert('Closed month cannot be changed.');if(!confirm(`Change ${mm} Subscriptions budget from ${$2(B(mm)[i]||0)} to ${$2(target)}? This replaces the existing target; it will not add another amount.`))return;const prior=B(mm)[i];S.b[mm]=[...B(mm)];S.b[mm][i]=target;S.planningAudit.push({type:'subscription-budget',at:timestampNow(),changes:[{m:mm,i,old:prior,new:target}]});save();go()}
+function v12ApplySubscriptionBudget(i){
+ const mm=st.m,target=v12SubscriptionBudgetTotal();
+ if(!v14BudgetEditable(mm,i))return alert('Subscriptions is protected in the '+mm+' Budget. The formula must be changed through a verified input mapping, or that specific cell intentionally made editable.');
+ if(!confirm(`Change ${mm} Subscriptions budget from ${$2(B(mm)[i]||0)} to ${$2(target)}? This replaces the existing target; it will not add another amount.`))return;
+ const prior=B(mm)[i];
+ if(Math.abs(prior-target)<.005)return alert('The Subscriptions target already matches the budget.');
+ S.planningAudit.push({type:'subscription-budget',at:timestampNow(),changes:[{m:mm,i,old:prior,new:target}]});
+ sb(i,target);go();
+}
 // Retain existing forms and validation; add the optional checkbox within the recurring edit dialog.
 const v12PriorEditSubscription=v11EditSubscription, v12PriorSaveSubscription=v11SaveSubscription;
 function editSubscription(encoded){v12PriorEditSubscription(encoded);const sub=encoded?(S.subscriptions||[]).find(x=>x.id===decodeURIComponent(encoded)):null;const button=document.querySelector('#panelHost button.p');if(!button)return;const field=document.createElement('label');field.className='checkrow';field.innerHTML=`<input id="subBudgetFlag" type="checkbox" ${sub?.countSubscription?'checked':''}><span>Count toward Subscriptions budget</span>`;const tip=document.createElement('p');tip.className='mu';tip.textContent='Check only actual subscriptions. Rent, Insurance and other recurring bills do not automatically change the Subscriptions category.';button.before(field,tip)}
@@ -1454,7 +1472,7 @@ function go(){const today=currentMonth();if(st.lastCalendarMonth&&st.lastCalenda
  // Non-destructive migration from the V11 bottom navigation.
  if(st.t==='Budget'){st.t='Actuals';st.actualSection='budget'}if(!['Dashboard','Transactions','Actuals','Overview','Forecast','Settings'].includes(st.t))st.t='Dashboard';
  const views={Dashboard:dash,Transactions:txn,Actuals:act,Overview:overview,Forecast:v12Plan,Settings:settings};const monthViews=['Dashboard','Transactions','Actuals'].includes(st.t),names={Dashboard:'Home',Transactions:'Transactions',Actuals:'Actuals',Overview:'Overview',Forecast:'Plan',Settings:'Settings'},GEAR='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.65 1.65 0 0 0 15 19.4a1.65 1.65 0 0 0-1.4 1.64V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 8 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15 1.65 1.65 0 0 0 3 13.6H2.9a2 2 0 1 1 0-4H3A1.65 1.65 0 0 0 4.6 8a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1.4-1.64V2.9a2 2 0 1 1 4 0V3A1.65 1.65 0 0 0 16 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06-.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.64 1.4H21a2 2 0 1 1 0 4h-.09A1.65 1.65 0 0 0 19.4 15Z"/></svg>';
- m.innerHTML=`<div class="eyebrow">THE BUDG · V16</div><div class="top" style="gap:8px;margin:0 0 11px"><h1>${names[st.t]}</h1><div class="head-control">${monthViews?`<div class="month-nav"><button class="smallbtn" aria-label="Previous month" onclick="changeSelectedMonth(-1)">‹</button><button class="month-trigger" aria-label="Choose month" onclick="openMonthPicker()"><b>${escHtml(st.m)}</b><small>${isFuture(st.m)?'Projected':st.m===currentMonth()?'Current · live':'Historical'}</small></button><button class="smallbtn" aria-label="Next month" onclick="changeSelectedMonth(1)">›</button><button class="month-now smallbtn" onclick="returnCurrentMonth()">Current Month</button></div>`:''}${st.t!=='Settings'?`<button class="gear" aria-label="Settings" title="Settings" onclick="st.t='Settings';go()">${GEAR}</button>`:`<button class="smallbtn" onclick="st.t='Dashboard';go()">← Home</button>`}<button class="smallbtn" title="Toggle theme" aria-label="Toggle theme" onclick="setTheme(THEME==='dark'?'light':'dark')">◐</button></div></div><div class="top" style="margin-bottom:6px"><span id="sync-status" class="sync-pill ${SYNC_KIND}">${escHtml(SYNC_TEXT)}</span>${SYNC_KIND==='bad'?'<button class="smallbtn" onclick="push()">Retry</button>':''}</div>`+views[st.t]();
+ m.innerHTML=`<div class="eyebrow">THE BUDG · V16.0.2</div><div class="top" style="gap:8px;margin:0 0 11px"><h1>${names[st.t]}</h1><div class="head-control">${monthViews?`<div class="month-nav"><button class="smallbtn" aria-label="Previous month" onclick="changeSelectedMonth(-1)">‹</button><button class="month-trigger" aria-label="Choose month" onclick="openMonthPicker()"><b>${escHtml(st.m)}</b><small>${isFuture(st.m)?'Projected':st.m===currentMonth()?'Current · live':'Historical'}</small></button><button class="smallbtn" aria-label="Next month" onclick="changeSelectedMonth(1)">›</button><button class="month-now smallbtn" onclick="returnCurrentMonth()">Current Month</button></div>`:''}${st.t!=='Settings'?`<button class="gear" aria-label="Settings" title="Settings" onclick="st.t='Settings';go()">${GEAR}</button>`:`<button class="smallbtn" onclick="st.t='Dashboard';go()">← Home</button>`}<button class="smallbtn" title="Toggle theme" aria-label="Toggle theme" onclick="setTheme(THEME==='dark'?'light':'dark')">◐</button></div></div><div class="top" style="margin-bottom:6px"><span id="sync-status" class="sync-pill ${SYNC_KIND}">${escHtml(SYNC_TEXT)}</span>${SYNC_KIND==='bad'?(st.v16BudgetSyncConflict?'<button class="smallbtn v16-budget-recovery" onclick="v16RecoverBudgetSync()">Resolve Budget sync</button>':'<button class="smallbtn" onclick="push()">Retry</button>'):''}</div>`+views[st.t]();
  const ICONS={Dashboard:'<path d="M3 10 12 3l9 7v11H3zM9 21v-7h6v7"/>',Transactions:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',Actuals:'<path d="M3 18v-7M9 18V5M15 18v-9M21 18v-4"/>',Overview:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 4v16M3 14h18"/>',Forecast:'<path d="M4 19V5h16M7 15l4-4 3 2 6-7"/>'};const tabs=['Dashboard','Transactions','Actuals','Overview','Forecast'],review=S.t.filter(t=>t.m===currentMonth()&&!t.ig&&(t.rv||(t.pending&&!t.manuallyConfirmed))).length;
  n.innerHTML=`<div class="tabs">${tabs.map(t=>`<button class="${st.t===t?'on':''}" onclick="st.t='${t}';go()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[t]}</svg><span>${{Dashboard:'Home',Transactions:'Txns',Actuals:'Actuals',Overview:'Overview',Forecast:'Plan'}[t]}</span>${t==='Transactions'&&review?`<span class="review-dot" aria-label="${review} to review">${review>99?'99+':review}</span>`:''}</button>`).join('')}</div>`;
  syncUi();drawRange('income');drawRange('trends');drawRange('worth');if(st.t==='Overview'){drawOverviewSlider();requestAnimationFrame(v12AlignOverviewCurrent)}
@@ -1659,7 +1677,11 @@ function openPanel(title,content){const edit=/^(Edit|Add |Create |Reimbursable|M
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.panel-back')){if(document.querySelector('.v14-panel-edit'))v14CancelEditor();else closePanel();}});
 // Modern, low-cost sync indicator: CSS-only ring with state-dependent completion mark.
-function syncUi(){const e=document.getElementById('sync-status');if(e){e.className='sync-pill '+(SYNC_KIND||'');e.innerHTML=`<span class="v14-sync-mark" aria-hidden="true"></span><span>${escHtml(SYNC_TEXT)}</span>`;e.setAttribute('aria-label',SYNC_TEXT);}}
+function syncUi(){const e=document.getElementById('sync-status');if(e){e.className='sync-pill '+(SYNC_KIND||'');e.innerHTML=`<span class="v14-sync-mark" aria-hidden="true"></span><span>${escHtml(SYNC_TEXT)}</span>`;e.setAttribute('aria-label',SYNC_TEXT);
+ const host=e.parentElement,existing=host?.querySelector('.v16-budget-recovery');
+ if(st.v16BudgetSyncConflict&&!existing)host?.insertAdjacentHTML('beforeend','<button class="smallbtn v16-budget-recovery" onclick="v16RecoverBudgetSync()">Resolve Budget sync</button>');
+ if(!st.v16BudgetSyncConflict&&existing)existing.remove();
+ }}
 // One receipt can settle several expenses; funds may remain in a Venmo wallet.
 function v14SettlementAmount(t){const key=refundKey(t);return (S.refundSettlements||[]).reduce((n,s)=>n+(s.allocations||[]).filter(a=>a.key===key).reduce((v,a)=>v+(+a.amount||0),0),0);}
 // V15: reimbursementOutstanding has one authoritative implementation above.
@@ -1893,16 +1915,19 @@ function v14BudgetGrid(){const months=v14BudgetMonths(),sections=['i','f','a','d
  html+=netRow('Net Cash Change',m=>{const t=D.c.reduce((z,c,i)=>{const v=+v14BudgetValue(m,i)||0;if(c[1]==='i')z.inc+=v;else if(['f','a','d'].includes(c[1]))z.exp+=v;else if(c[1]==='s')z.savings+=v;return z;},{inc:0,exp:0,savings:0});return t.inc-t.exp-t.savings;});
  html+='</tbody></table></div><div class="v14-budget-notice">→ copies a category amount into later editable months. Formula cells stay protected unless mapped.</div>';return html;
 }
-async function v14SaveBudget(){const edits=st.v14BudgetEdits||{},n=v14BudgetChangeCount();if(!n)return;const prior=JSON.parse(JSON.stringify(S.b||{}));for(const [mon,fields] of Object.entries(edits)){if(!Object.keys(fields).length)continue;const row=[...B(mon)];for(const [i,v] of Object.entries(fields)){if(!v14BudgetEditable(mon,+i)){alert(`Cannot edit ${mon} ${D.c[i]?.[0]}. Check formula mapping.`);return;}row[+i]=v;}S.b[mon]=row;}
+async function v14SaveBudget(){const edits=st.v14BudgetEdits||{},n=v14BudgetChangeCount();if(!n)return;const prior=JSON.parse(JSON.stringify(S.b||{})),priorCells=JSON.parse(JSON.stringify(S.bEditCells||{}));for(const [mon,fields] of Object.entries(edits)){if(!Object.keys(fields).length)continue;const row=[...B(mon)];for(const [i,v] of Object.entries(fields)){if(!v14BudgetEditable(mon,+i)){alert(`Cannot edit ${mon} ${D.c[i]?.[0]}. Check formula mapping.`);return;}row[+i]=v;}S.b[mon]=row;}
  S.bEditCells=Object.fromEntries(Object.entries(edits).filter(([m,cells])=>Object.keys(cells).length).map(([m,cells])=>[m,Object.fromEntries(Object.entries(cells).map(([i,value])=>[i,{before:D.b?.[m]?.[i],value}]))]));
  st.v14BudgetSaving=true;setSync('Saving budget…','busy');
- const result=await push();if(!result){S.b=prior;S.bEditCells={};st.v14BudgetSaving=false;try{localStorage.setItem('dc',JSON.stringify({D,S}))}catch(_){}alert('Budget was not confirmed by the spreadsheet. Check sync status and formula mappings.');return;}
+ const result=await push();if(!result){S.b=prior;S.bEditCells=priorCells;st.v14BudgetSaving=false;try{localStorage.setItem('dc',JSON.stringify({D,S}))}catch(_){}alert('Budget was not confirmed by the spreadsheet. If the sync error mentions a changed Budget cell, use Resolve Budget sync to compare the Sheet amount and your proposed amount before retrying.');return;}
  st.v14BudgetEdits={};st.v14BudgetSaving=false;await boot(true);go();}
 function overview(){const all=projectedPoints(),sheet=st.v14OverviewSheet||'main';return `<div class="v12-overview-shell"><div class="card"><div class="action-top"><div><b style="font-size:17px">${sheet==='budget'?'Budget':'Financial Statement'}</b><div class="mu">${sheet==='budget'?'Editable budget · sheet-backed':'Main Page · historical and projected'}</div></div><div class="review-actions" style="margin:0"><button class="smallbtn" onclick="v14ReloadSpreadsheet()">↻ Sync</button><button class="smallbtn" onclick="v14OverviewCurrent()">Current</button></div></div><div class="v12-section-tabbar"><button class="${sheet==='main'?'p':''}" onclick="v14OverviewSwitch('main')">Main Page</button><button class="${sheet==='budget'?'p':''}" onclick="v14OverviewSwitch('budget')">Budget</button></div>${sheet==='budget'?`<div class="v14-budget-toolbar"><span class="mu" id="v14BudgetStatus">${v14BudgetChangeCount()} unsaved edits</span><button class="p smallbtn" id="v14BudgetSave" onclick="v14SaveBudget()" ${v14BudgetChangeCount()?'':'disabled'}>${v14BudgetChangeCount()?`Save ${v14BudgetChangeCount()} changes`:'No changes'}</button></div>`:''}<div id="v12OverviewGrid">${sheet==='budget'?v14BudgetGrid():overviewGrid(all)}</div></div><div class="card"><div class="action-top"><div><b style="font-size:17px">Financial Trends</b><div class="mu">Actual and forecast history</div></div><button class="smallbtn v12-chart-smooth" aria-pressed="${!!st.overviewSmoothing}" onclick="st.overviewSmoothing=!st.overviewSmoothing;renderOverview()">3-mo average: ${st.overviewSmoothing?'On':'Off'}</button></div><div class="v12-chart-controls"><div><label class="setting-label" for="ovMetric">Metric</label><select id="ovMetric" onchange="st.overviewMetric=this.value;renderOverview()">${[['worth','Net Worth'],['net','Net Income'],['cash','Available Cash'],['income','Income'],['expenses','Expenses']].map(([k,t])=>`<option value="${k}" ${st.overviewMetric===k?'selected':''}>${t}</option>`).join('')}</select></div></div>${overviewRangeHtml(all)}<div id="v12OverviewChart" style="margin-top:12px">${overviewSvg(all)}</div></div>${v12ForecastWarnings(all)}</div>`;}
 function v14OverviewSwitch(sheet){if(sheet==='main'&&v14BudgetChangeCount()&&!confirm('Discard unsaved Budget edits?'))return;if(sheet==='main')st.v14BudgetEdits={};st.v14OverviewSheet=sheet;st.overviewGridScrolled=false;go();}
 async function v14ReloadSpreadsheet(){
- if(v14BudgetChangeCount()){if(!confirm('Discard unsaved Budget edits and reload the spreadsheet?'))return;st.v14BudgetEdits={};}
- setSync('Refreshing spreadsheet…','busy');if(!await push())return;await boot(true);
+ // A stale budget patch must not block the read that is needed to resolve it.
+ if(v16PendingBudgetChanges().length||st.v16BudgetSyncConflict)return v16RecoverBudgetSync();
+ if(v14BudgetChangeCount()&&!confirm('Discard unsaved Budget edits and read the spreadsheet?'))return;
+ st.v14BudgetEdits={};clearTimeout(tmr);
+ setSync('Reading spreadsheet…','busy');await boot(true);
  if(st.t==='Overview')go();
 }
 
@@ -1933,9 +1958,81 @@ function v15RefreshOverviewGrid(){
 let v14PushInFlight=null;
 async function push(){if(!CFG.u){setSync('Saved on this device','bad');return false;}if(v14PushInFlight)return v14PushInFlight;
  v14PushInFlight=(async()=>{const sentStamp=S.u,overrides=JSON.parse(JSON.stringify(S.b||{}));setSync('Syncing…','busy');try{const r=await(await fetch(CFG.u,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:CFG.k,state:S})})).json();if(r.err)throw Error(r.err);MAPPING_WARNINGS=r.mapping?.warnings||[];
- if(S.u===sentStamp){for(const [m,vals] of Object.entries(overrides))D.b[m]=[...vals];S.b={};S.bEditCells={};try{localStorage.setItem('dc',JSON.stringify({D,S}))}catch(_){};}
+ if(S.u===sentStamp){for(const [m,vals] of Object.entries(overrides))D.b[m]=[...vals];S.b={};S.bEditCells={};try{localStorage.setItem('dc',JSON.stringify({D,S}))}catch(_){}}
+ st.v16BudgetSyncConflict=false;
  setSync(MAPPING_WARNINGS.length?'Synced · review mappings':'Synced','ok');return true;
- }catch(e){setSync('Not synced · '+String(e.message||e).slice(0,100),'bad');return false}finally{v14PushInFlight=null}})();return v14PushInFlight;}
+ }catch(e){const message=String(e.message||e);st.v16BudgetSyncConflict=/Budget cell changed directly in Sheets|Budget .* row .* contains a formula/i.test(message);
+ setSync('Not synced · '+message.slice(0,110),'bad');return false}finally{v14PushInFlight=null}})();return v14PushInFlight;}
+// V16.0.2: a rejected budget write must not block fetching the authoritative Sheet.
+// Recovery is deliberate: show the actual Sheet amount beside each desired amount,
+// require approval, then rebuild compare-and-swap baselines from the fresh data.
+// No spreadsheet formulas are changed and no non-budget records are auto-corrected.
+function v16PendingBudgetChanges(){
+ const changes=new Map(),add=(m,i,v)=>{const n=Number(v),index=Number(i);if(!Number.isInteger(index)||index<0||index>=D.c.length||!Number.isFinite(n)||!Array.isArray(D.b?.[m]))return;changes.set(m+'|'+index,{month:m,i:index,wanted:n});};
+ for(const [month,values] of Object.entries(S.b||{})){
+  if(!Array.isArray(values))continue;
+  const sparse=S.bEditCells?.[month],indices=sparse&&Object.keys(sparse).length?Object.keys(sparse):values.map((_,i)=>String(i)).filter(i=>Math.abs(Number(values[i])-Number(D.b?.[month]?.[i]))>.005);
+  for(const i of indices)if(Number(i)!==tithingIndex())add(month,i,values[i]);
+ }
+ for(const [month,fields] of Object.entries(st.v14BudgetEdits||{}))for(const [i,value] of Object.entries(fields))add(month,i,value);
+ return [...changes.values()].sort((a,b)=>a.month.localeCompare(b.month)||a.i-b.i);
+}
+async function v16RecoverBudgetSync(){
+ if(!CFG.u)return alert('Connect Apps Script before refreshing the budget.');
+ if(st.v16RecoveryInFlight)return;
+ st.v16RecoveryInFlight=true;
+ try{
+  if(v14PushInFlight)await v14PushInFlight;
+  clearTimeout(tmr);
+  const pending=v16PendingBudgetChanges();
+  setSync('Reading fresh Budget values…','busy');
+  const response=await fetch(CFG.u+'?action=load&token='+encodeURIComponent(CFG.k),{cache:'no-store'}),latest=await response.json();
+  if(latest.err)throw Error(latest.err);
+  if(!latest.d?.b||!latest.d?.c||!latest.state)throw Error('Could not read the current spreadsheet Budget; no changes made.');
+  const proposed=[],already=[],blocked=[];
+  for(const item of pending){
+   const {month,i,wanted}=item,actual=latest.d.b?.[month]?.[i],meta=latest.d.budgetFormulaCells?.[month]?.[i];
+   const title=month+' · '+(D.c[i]?.[0]||'Budget row '+i);
+   if(!Array.isArray(latest.d.b?.[month])||!Number.isFinite(Number(actual))||!(latest.d.budgetMonths||[]).includes(month)||S.cm?.[month]||ym(month)<planToday()||i===tithingIndex()){
+    blocked.push(title+' (closed, past, or invalid)');continue;
+   }
+   if(meta?.formula&&!meta.mapped){blocked.push(title+' (protected formula)');continue;}
+   if((latest.d.dataWarnings||[]).some(w=>w.month===month&&w.sheet==='Budget'&&Number(w.row)===Number([3,4,5,6,7,9,10,11,12,13,14,15,16,18,19,20,21,22,23,28,29,30,31,32,33,34,35,36,44,45,46,47,48][i]))){blocked.push(title+' (spreadsheet formula error)');continue;}
+   if(Math.abs(Number(actual)-wanted)>.005)proposed.push({...item,current:Number(actual)});
+   else already.push(item);
+  }
+  if(blocked.length){
+   st.v16BudgetSyncConflict=true;
+   setSync('Review protected or historical Budget cells','bad');
+   return alert('Some pending Budget edits cannot be safely applied:\n'+blocked.slice(0,20).join('\n')+'\n\nThese cells were not changed. Remove the failed local edit or repair its protected input in Sheets before continuing.');
+  }
+  const lines=proposed.map(x=>`${x.month} · ${D.c[x.i]?.[0]||'Budget row '+x.i}: Sheet ${$2(x.current)} → Your target ${$2(x.wanted)}`);
+  const question=lines.length?`The Budg read these values directly from Google Sheets:\n\n${lines.slice(0,14).join('\n')}${lines.length>14?'\n...and '+(lines.length-14)+' more':''}\n\nApply only these approved Budget cells? Other spreadsheet formulas, transactions and account balances will not be changed.`:'The Budg read the latest Budget values. There are no remaining differences. Clear the stale local Budget edits and refresh?';
+  if(!confirm(question)){setSync('Budget recovery canceled · nothing changed','bad');return;}
+  if(proposed.length){
+   const body={token:CFG.k,action:'resolveBudgetCells',confirmed:true,edits:proposed.map(({month,i,wanted,current})=>({month,i,value:wanted,before:current}))};
+   const result=await(await fetch(CFG.u,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)})).json();
+   if(result.err)throw Error(result.err);
+   if(!result.ok)throw Error('Budget save was not verified by Apps Script. No success reported.');
+  }
+  // Read back the live sheet; keep any other unsynced local app records intact.
+  const verify=await(await fetch(CFG.u+'?action=load&token='+encodeURIComponent(CFG.k),{cache:'no-store'})).json();
+  if(verify.err||!verify.d?.b)throw Error('Budget write was accepted, but verification could not read the Sheet. Check the Sheet before retrying.');
+  for(const item of [...proposed,...already]){
+   const observed=verify.d.b?.[item.month]?.[item.i];
+   if(!Number.isFinite(Number(observed))||Math.abs(Number(observed)-item.wanted)>.005)throw Error('Verification mismatch for '+item.month+' '+(D.c[item.i]?.[0]||'row '+item.i)+'. Review the Sheet before retrying.');
+  }
+  D=verify.d;IB=verify.inbox||IB;
+  for(const month of new Set([...proposed,...already].map(x=>x.month).concat(pending.length?[]:Object.keys(S.b||{})))){delete S.b?.[month];delete S.bEditCells?.[month];delete st.v14BudgetEdits?.[month];}
+  st.v16BudgetSyncConflict=false;
+  try{localStorage.setItem('dc',JSON.stringify({D,S}))}catch(_){}
+  init();setSync(proposed.length?'Budget saved and verified':'Budget refreshed · no outstanding changes','ok');
+ }catch(e){
+  st.v16BudgetSyncConflict=true;
+  const msg=String(e.message||e);
+  setSync('Budget recovery failed · '+msg.slice(0,110),'bad');alert(msg);
+ }finally{st.v16RecoveryInFlight=false;}
+}
 // Pending→posted reconciliation when a provider omits pending_transaction_id.
 function v14NormalizedMerchant(n){return String(n||'').toLowerCase().replace(/\b(pending|posted|purchase|transaction|debit|card|online)\b/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');}
 function v14SameBankAccount(t,r){return !!r.aid&&!!t.aid&&String(r.aid)===String(t.aid);}
@@ -1949,7 +2046,7 @@ function v14ProjectedCash(m){if(m!==currentMonth()||S.cm?.[m])return null;const 
 function dash(){const root=document.createElement('div');root.innerHTML=v13Dash();const cash=root.querySelector('.tiles>.card:last-child');const value=v14ProjectedCash(st.m);if(cash&&value!=null){cash.insertAdjacentHTML('beforeend',`<div class="tile-small" style="margin-top:9px;border-top:1px solid var(--ln);padding-top:7px">Budget-based month-end <b style="color:${value<0?'var(--red)':'var(--grn)'}">${$(value)}</b></div>`);}if(st.m!==currentMonth()){const accountCard=[...root.querySelectorAll('.card')].find(e=>e.textContent.includes('Accounts & Balances'));if(accountCard)accountCard.outerHTML=v14AccountHistoryCard(st.m);}return root.innerHTML;}
 // Keep sync status errors visible in Settings with formula/mapping warnings.
 function v14HealthCard(){const invalid=D?.dataWarnings||[],unmapped=(D?.budgetFormulaCells?Object.values(D.budgetFormulaCells).reduce((n,map)=>n+Object.values(map).filter(v=>v.formula&&!v.mapped).length,0):null),pending=S.t.filter(t=>t.pending&&!t.manuallyConfirmed).length,review=S.t.filter(t=>t.rv&&!t.ig).length;
- return `<div class="card"><b>Sync &amp; Data Health</b><div class="mu">The Budg · V16.0</div><div class="row"><span>Current sync</span><b>${escHtml(SYNC_TEXT)}</b></div><div class="row"><span>Unreviewed transactions</span><b>${review}</b></div><div class="row"><span>Unconfirmed pending</span><b>${pending}</b></div><div class="row"><span>Spreadsheet formula errors</span><b style="color:${invalid.length?'var(--red)':'var(--grn)'}">${invalid.length}</b></div><div class="row"><span>Financial integrity alerts</span><b>${v16IntegrityIssues().filter(x=>x.severity!=='warning').length}</b></div><div class="row"><span>Protected formula inputs</span><b>${unmapped==null?'Not checked':unmapped}</b></div>${(D.budgetMappingWarnings||[]).map(x=>`<div class="warn r">${escHtml(x)}</div>`).join('')}<div class="review-actions"><button class="smallbtn p" onclick="boot(true)">↻ Read spreadsheet</button><button class="smallbtn" onclick="push()">Retry save</button></div></div>`;}
+ return `<div class="card"><b>Sync &amp; Data Health</b><div class="mu">The Budg · V16.0.2</div><div class="row"><span>Current sync</span><b>${escHtml(SYNC_TEXT)}</b></div><div class="row"><span>Unreviewed transactions</span><b>${review}</b></div><div class="row"><span>Unconfirmed pending</span><b>${pending}</b></div><div class="row"><span>Spreadsheet formula errors</span><b style="color:${invalid.length?'var(--red)':'var(--grn)'}">${invalid.length}</b></div><div class="row"><span>Financial integrity alerts</span><b>${v16IntegrityIssues().filter(x=>x.severity!=='warning').length}</b></div><div class="row"><span>Protected formula inputs</span><b>${unmapped==null?'Not checked':unmapped}</b></div>${(D.budgetMappingWarnings||[]).map(x=>`<div class="warn r">${escHtml(x)}</div>`).join('')}<div class="review-actions"><button class="smallbtn p" onclick="v14ReloadSpreadsheet()">↻ Read spreadsheet</button><button class="smallbtn" onclick="push()">Retry save</button></div></div>`;}
 function settings(){return v14HealthCard()+v13Settings();}
 // Browsers with previously closed historical months should use their verified snapshots.
 function v14AccountHistoryFor(m){return (S.accountBalanceHistory||{})[m]||null;}
