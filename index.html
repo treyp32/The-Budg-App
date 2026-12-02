@@ -349,6 +349,28 @@ nav .tabs{margin-inline:auto;grid-template-columns:repeat(5,minmax(0,1fr));max-w
 .v15-close-account{display:grid;grid-template-columns:minmax(0,1fr) 118px;gap:9px;align-items:center;margin:7px 0}
 .v15-close-account input{width:100%;min-width:0;font-size:14px}
 .v15-close-account label{overflow-wrap:anywhere;font-size:12px}
+
+/* V16: compact deliberate visual hierarchy, no additional dashboard tiles. */
+.trend-kpis>div{border:1px solid var(--ln);background:color-mix(in srgb,var(--fld) 75%,var(--card));border-radius:11px;padding:10px 11px;min-width:0}
+.trend-kpis .kpi-label{font-weight:700;color:var(--mu);min-height:0!important;margin-bottom:5px}
+.pie-legend>span>span{display:flex;gap:4px;align-items:center;flex-wrap:wrap;min-width:0}
+.v16-sublegend{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:500;color:var(--mu);white-space:nowrap}
+.pie-legend .v16-sublegend i{width:8px;height:8px;flex:none;margin:0}
+.pie-legend>span>b{font-size:11px;flex:none}
+.v16-split-line{border:1px solid var(--ln);background:var(--fld);border-radius:11px;padding:9px;margin:9px 0}
+.v16-split-top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(90px,.65fr) 32px;gap:7px;align-items:end}
+.v16-split-line label{font-size:11px;color:var(--mu);font-weight:700;display:grid;gap:4px;min-width:0}
+.v16-split-line select,.v16-split-line input{width:100%;height:37px;min-width:0;font-size:13px}
+.v16-split-target{padding-top:7px}
+.v16-split-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.v16-split-actions button{flex:1;min-width:128px}
+.v16-rec-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-top:1px solid var(--ln);padding:10px 0}
+.v16-rec-row .v16-rec-detail{font-size:11px;color:var(--mu);margin-top:4px}
+.v16-rec-tag{font-size:11px;font-weight:800;border:1px solid var(--ln);border-radius:9px;padding:3px 6px;white-space:nowrap}
+.v16-rec-tag.good{color:var(--grn)}.v16-rec-tag.warn{color:var(--red)}.v16-rec-tag.maybe{color:var(--mu)}
+.v16-issue{font-size:12px;padding:8px 0;border-top:1px solid var(--ln)}
+.v16-issue b{font-size:12px}
+@media(max-width:430px){.pie-legend>span{align-items:start}.pie-legend>span>b{font-size:10px}.v16-sublegend{font-size:9px}.v16-split-top{grid-template-columns:minmax(0,1fr) 93px 30px}}
 </style></head><body><main id="m"></main><nav id="n"></nav><div id="panelHost"></div>
 <script>
 
@@ -415,7 +437,7 @@ function mergeInbox(rows){
  if(autoMatchTransfers())INBOX_DIRTY=true;
 }
 function autoMatchTransfers(){
- const pool=S.t.filter(t=>t.pid&&!t.pending&&!t.ig&&!t.pairedWith&&!S.cm?.[t.m]&&Number.isFinite(t.signed)&&t.signed!==0&&t.aid);
+ const pool=S.t.filter(t=>t.pid&&!t.splitGroup&&!t.pending&&!t.ig&&!t.pairedWith&&!S.cm?.[t.m]&&Number.isFinite(t.signed)&&t.signed!==0&&t.aid);
  let changed=false;const handled=new Set();
  for(const t of pool){if(t.signed<=0||handled.has(t.pid)||t.pairedWith)continue;
   const possibles=pool.filter(u=>u.signed<0&&u.aid!==t.aid&&Math.abs(u.signed+t.signed)<.011&&Math.abs(Date.parse(u.d)-Date.parse(t.d))<=3*86400000&&!handled.has(u.pid));
@@ -481,12 +503,6 @@ async function boot(background=false){
   if(!cache||!cache.D){setup('Could not connect. Check the URL and password.');return}
   if(!D)init();setSync('Offline · local data','bad');
  }
-}
-async function push(){
- if(!CFG.u){setSync('Saved on this device','bad');return false}
- setSync('Syncing…','busy');
- try{const r=await(await fetch(CFG.u,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:CFG.k,state:S})})).json();if(r.err)throw Error(r.err);MAPPING_WARNINGS=r.mapping?.warnings||[];setSync(MAPPING_WARNINGS.length?'Synced · check balance mapping':'Synced','ok');return true}
- catch(e){setSync('Not synced · retry','bad');return false}
 }
 function setSync(s,k='ok'){SYNC_TEXT=s;SYNC_KIND=k;syncUi()}
 const save=()=>{S.u=new Date().toISOString();try{localStorage.setItem('dc',JSON.stringify({D,S}))}catch(e){}setSync('Saved locally · syncing…','busy');clearTimeout(tmr);tmr=setTimeout(push,1200)};
@@ -574,14 +590,15 @@ async function closeMonth(){const mm=st.m;if(S.cm?.[mm]||isFuture(mm))return ale
  }).join('');
  const historicalBreakdown=`<details class="v15-account-details"><summary>Individual account balances · optional</summary><p class="mu">${mm===currentMonth()?'Recent balances are suggestions. Verify each.':'Enter balances as of the final day of '+mm+'. Current December balances are not backdated.'} If this breakdown is incomplete, leave it unchecked and close using verified Main Page row totals.</p>${detailRows||'<p class="mu">Map accounts in Settings to record a breakdown.</p>'}<label class="checkrow"><input id="v15VerifyAccounts" type="checkbox"><span>Save these verified individual balances for ${escHtml(mm)}</span></label></details>`;
  const a=A(mm),income=T(a);
- openPanel('Close '+mm,`<p class="mu">Preview the reviewed actuals and verify the ending balances. Only the selected Main Page column is finalized. Future Budget formulas are preserved.</p><div class="close-preview"><div class="row"><span>Actual income</span><b>${$2(income.i)}</b></div><div class="row"><span>Actual expenses</span><b>${$2(income.exp)}</b></div><div class="row"><span>Net income</span><b>${$2(income.net)}</b></div><div class="row"><span>Savings + investments</span><b>${$2(income.s)}</b></div><div class="row"><span>401(k) contributions</span><b>${$2(retirementAmounts(mm).own401)}</b></div><div class="row"><span>Roth IRA contributions</span><b>${$2(retirementAmounts(mm).ira)}</b></div></div><b>Automatically checked</b>${monthStatusHtml(summary)}<h3>Confirm balances as of ${escHtml(mm)} month-end</h3><p class="mu">${mm===currentMonth()?'Recent mapped balances are suggested when available.':'This is a past month. Current bank balances are NOT historical balances.'} Values below are suggestions only. Verify from your month-end statements; zero is valid when confirmed.</p>${vals}${historicalBreakdown}<label class="row"><span><b>I verified these balances represent ${escHtml(mm)} month-end</b></span><input type="checkbox" id="confirmBalances" /></label>${summary.attention.length?`<label class="row"><span>I understand the ${summary.attention.length} outstanding reconciliation item(s) will be recorded as exceptions</span><input type="checkbox" id="confirmExceptions" /></label>`:''}<button class="p" id="commitClose" style="width:100%;margin-top:12px" onclick="commitMonthClose('${mm}')">Confirm and close ${mm}</button><p class="mu">This writes a before-image to BudgCloseAudit. Review the writeback result before considering the month closed.</p>`);
+ openPanel('Close '+mm,`<p class="mu">Preview the reviewed actuals and verify the ending balances. Only the selected Main Page column is finalized. Future Budget formulas are preserved.</p><div class="close-preview"><div class="row"><span>Actual income</span><b>${$2(income.i)}</b></div><div class="row"><span>Actual expenses</span><b>${$2(income.exp)}</b></div><div class="row"><span>Net income</span><b>${$2(income.net)}</b></div><div class="row"><span>Savings + investments</span><b>${$2(income.s)}</b></div><div class="row"><span>401(k) contributions</span><b>${$2(retirementAmounts(mm).own401)}</b></div><div class="row"><span>Roth IRA contributions</span><b>${$2(retirementAmounts(mm).ira)}</b></div></div><b>Automatically checked</b>${monthStatusHtml(summary)}<h3>Confirm balances as of ${escHtml(mm)} month-end</h3><p class="mu">${mm===currentMonth()?'Recent mapped balances are suggested when available.':'This is a past month. Current bank balances are NOT historical balances.'} Values below are suggestions only. Verify from your month-end statements; zero is valid when confirmed.</p>${vals}${historicalBreakdown}<details class="v15-account-details"><summary>Reconciliation details</summary>${v16ReconciliationPanel(mm,true)}</details><label class="row"><span><b>I verified these balances represent ${escHtml(mm)} month-end</b></span><input type="checkbox" id="confirmBalances" /></label>${summary.attention.length?`<label class="row"><span>I understand the ${summary.attention.length} outstanding reconciliation item(s) will be recorded as exceptions</span><input type="checkbox" id="confirmExceptions" /></label>`:''}<button class="p" id="commitClose" style="width:100%;margin-top:12px" onclick="commitMonthClose('${mm}')">Confirm and close ${mm}</button><p class="mu">This writes a before-image to BudgCloseAudit. Review the writeback result before considering the month closed.</p>`);
 }
 function monthCloseStatus(mm){const review=S.t.filter(t=>t.m===mm&&!t.ig&&(t.rv||(t.pending&&!t.manuallyConfirmed))).length;
  const unpaired=S.t.filter(t=>t.m===mm&&!t.rv&&!t.ig&&t.tr&&t.signed>0&&!t.pairedWith&&!t.dest).length;
  const accounts=effectiveAccounts(),unmapped=accounts.filter(a=>!S.rowmap?.[a.id]).length;
  const reconciliation=mm===currentMonth()?reconciliationInfo(mm).filter(x=>Math.abs(x.diff)>1).length:0;
  const last=D.balanceSyncAt,stale=!!(mm===currentMonth()&&(!last||Date.now()-Date.parse(last)>24*3600000));
- const checks=[{name:'All imported transactions reviewed',ok:review===0,detail:review+' awaiting review'},{name:'Transfers classified / matched',ok:unpaired===0,detail:unpaired+' missing destinations'},{name:'All accounts mapped',ok:unmapped===0,detail:unmapped+' unmapped account(s)'},{name:'Mapped balances reconcile',ok:reconciliation===0,detail:reconciliation+' current-month differences; past-month requires statement verification'},{name:'Bank balances refreshed',ok:!stale,detail:stale?'Refresh connected accounts before confirming':'Recent / past month requires statement verification'},{name:'401(k) + IRA tracking reviewed',ok:(S.retirementEvents||[]).some(x=>x.m===mm)||iraContributions(mm)>0,detail:'Verify payroll + IRA contributions'},{name:'Tithing reviewed',ok:tithingIndex()>=0&&A(mm)[tithingIndex()]>=Math.max(0,tithingTarget(mm,'actual')||0),detail:'Compare paid and target'}];
+ const v16Issues=v16IntegrityIssues().filter(x=>x.severity!=='warning'),v16Accounts=v16AccountReconciliation(mm),v16Diff=v16Accounts.filter(x=>x.status==='review').length;
+ const checks=[{name:'Financial integrity checks',ok:v16Issues.length===0,detail:v16Issues.length+' critical accounting issue(s)'},{name:'Account-level reconciliation',ok:v16Diff===0&&v16Accounts.every(x=>x.status==='reconciled'),detail:v16Diff+' discrepancies · '+v16Accounts.filter(x=>x.status==='insufficient').length+' insufficient-data accounts (verify statements)'},{name:'All imported transactions reviewed',ok:review===0,detail:review+' awaiting review'},{name:'Transfers classified / matched',ok:unpaired===0,detail:unpaired+' missing destinations'},{name:'All accounts mapped',ok:unmapped===0,detail:unmapped+' unmapped account(s)'},{name:'Mapped balances reconcile',ok:reconciliation===0,detail:reconciliation+' current-month differences; past-month requires statement verification'},{name:'Bank balances refreshed',ok:!stale,detail:stale?'Refresh connected accounts before confirming':'Recent / past month requires statement verification'},{name:'401(k) + IRA tracking reviewed',ok:(S.retirementEvents||[]).some(x=>x.m===mm)||iraContributions(mm)>0,detail:'Verify payroll + IRA contributions'},{name:'Tithing reviewed',ok:tithingIndex()>=0&&A(mm)[tithingIndex()]>=Math.max(0,tithingTarget(mm,'actual')||0),detail:'Compare paid and target'}];
  return {checks,attention:checks.filter(x=>!x.ok)};
 }
 function monthStatusHtml(status){return status.checks.map(c=>`<div class="checkline"><span class="checkstatus ${c.ok?'ok':'attention'}">${c.ok?'✓ Auto':'! Check'}</span><div><b>${escHtml(c.name)}</b><div class="mu">${escHtml(c.detail)}</div></div></div>`).join('')}
@@ -647,7 +664,7 @@ function cashFlow(m){
  return {cash:ending-beginning,coverage:true,records:0,partial:false,beginning,ending,
   note:`Main Page cash · ${prior} close to ${m}${m===currentMonth()&&!S.cm?.[m]?' live':''}`};
 }
-function reconcileCard(){const rows=reconciliationInfo(st.m);return `<div class="mu">Compare mapped Plaid/manual accounts with Main Page totals. A difference may reflect stale balances, missing mappings or a SoFi fund counted twice. This cannot verify the external true value.</div>${rows.length?rows.map(x=>`<div class="row"><span><b>${escHtml(x.label)}</b><br><span class="mu">Mapped ${$(x.mapped)} · Sheet ${$(x.expected)}</span></span><strong style="color:${Math.abs(x.diff)>1?'var(--red)':'var(--grn)'}">${$(x.diff)} difference</strong></div>`).join(''):'<div class="mu">Map at least one account to see comparisons.</div>'}`}
+function reconcileCard(){return v16ReconciliationPanel(st.m);}
 function moneyTone(delta,scale=15){const v=Math.max(-1,Math.min(1,delta/scale));if(Math.abs(v)<.12)return 'var(--mu)';return `hsl(${v>0?142:5},${Math.round(29+Math.abs(v)*38)}%,${Math.round(48-Math.abs(v)*10)}%)`}
 const NEED_NAMES=new Set(['tithing + fast offerings','rent','utilities','insurance','car payment','phone payment','cpa expenses','groceries','gas','auto','medical out of pocket','student loan payments','misc. important','paying debt to laine']);
 const WANT_NAMES=new Set(['subscriptions (music, crunchyroll)','food & drink','fun things','home','travel','personal & wellness','gifts','clothing','ellie opportunity expenses']);
@@ -730,7 +747,7 @@ function v11Dash(){
  const mm=st.m,a=A(mm),b=B(mm),ta=T(a),tb=T(b),future=isFuture(mm),bs=balanceSheet(mm),sc=score(mm),assets=bs.investments+bs.cash+bs.vehicles,debt=bs.liabilities.reduce((x,y)=>x+y.v,0),cc=bs.liabilities.find(x=>/credit/i.test(x.n))?.v||0,now=new Date(),closed=!!S.cm?.[mm];
  const scoreColor=sc>=75?'var(--grn)':sc<60?'var(--red)':'var(--tx)';
  const projected=(D.nwm||[]).find(x=>x[0]===mm&&x[2]==='Budget')?.[1];
- const top=`<div class="card"><div class="sheet-top"><div><div class="eyebrow">${future?'Projected budget score':'Budget score'}</div><div class="score" style="color:${scoreColor}">${future?'—':Math.round(sc)}</div><div class="mu" style="margin-top:2px">${future?'Future month · budget projection':sc>=75?'↗ On track':sc>=60?'Moderate variance':'Budget needs attention'}</div><div style="margin-top:14px"><div class="eyebrow">${future?'Projected net worth':'Net worth'}</div><div class="net-big">${bs.netWorth==null?'—':$(bs.netWorth)}</div>${monthlyWorthChange(mm)}<div class="mu">${assets>0?'Assets '+$(assets)+' · Liabilities '+$(debt):'Asset proportions unavailable from the Budget sheet'}</div></div></div><div class="asset-right">${assets>0?`<div class="donut" id="assetDonut" role="button" tabindex="0" title="Click a segment to view accounts" aria-label="${future?'Projected ':''}asset breakdown" onclick="donutPopover(event)" onkeydown="if(event.key==='Enter')donutPopover(event)" style="background:${assetDonutGradient(bs)}"><div class="donut-label" style="pointer-events:none">${$(assets)}<br>assets</div></div>`:`<div class="donut" style="background:var(--ln)"><div class="donut-label">—</div></div>`}<div class="pie-legend"><span><span><i style="background:#4268a1"></i>Investments</span><b>${$(bs.investments)}</b></span><span><span><i style="background:#287446"></i>Cash</span><b>${$(bs.cash)}</b></span><span><span><i style="background:#724e2c"></i>Other assets</span><b>${$(bs.vehicles)}</b></span></div></div></div></div>`;
+ const top=`<div class="card"><div class="sheet-top"><div><div class="eyebrow">${future?'Projected budget score':'Budget score'}</div><div class="score" style="color:${scoreColor}">${future?'—':Math.round(sc)}</div><div class="mu" style="margin-top:2px">${future?'Future month · budget projection':sc>=75?'↗ On track':sc>=60?'Moderate variance':'Budget needs attention'}</div><div style="margin-top:14px"><div class="eyebrow">${future?'Projected net worth':'Net worth'}</div><div class="net-big">${bs.netWorth==null?'—':$(bs.netWorth)}</div>${monthlyWorthChange(mm)}<div class="mu">${assets>0?'Assets '+$(assets)+' · Liabilities '+$(debt):'Asset proportions unavailable from the Budget sheet'}</div></div></div><div class="asset-right">${assets>0?`<div class="donut" id="assetDonut" role="button" tabindex="0" title="Click a segment to view accounts" aria-label="${future?'Projected ':''}asset breakdown" onclick="donutPopover(event)" onkeydown="if(event.key==='Enter')donutPopover(event)" style="background:${assetDonutGradient(bs)}"><div class="donut-label" style="pointer-events:none">${$(assets)}<br>assets</div></div>`:`<div class="donut" style="background:var(--ln)"><div class="donut-label">—</div></div>`}<div class="pie-legend"><span><span><i style="background:#4268a1"></i>Investments <small class="v16-sublegend"><i style="background:#7ca3da"></i>Retirement</small></span><b>${$(bs.investments)}</b></span><span><span><i style="background:#287446"></i>Cash <small class="v16-sublegend"><i style="background:#8cd0a3"></i>Emergency Fund</small></span><b>${$(bs.cash)}</b></span><span><span><i style="background:#724e2c"></i>Other assets</span><b>${$(bs.vehicles)}</b></span></div></div></div></div>`;
  const tile=(label,v,sub,bar,color,sty)=>`<div class="card"><div class="tile-title">${label}</div><div class="metric" ${sty?`style="color:${sty}"`:''}>${$(v)}</div><div class="tile-small">${sub}</div>${bar!=null?`<div class="bar" style="margin-top:8px"><i style="width:${Math.min(100,Math.max(0,bar))}%;background:${color}"></i></div>`:''}</div>`;
  const currentEstimate=mm===currentMonth()&&!closed?monthEndEstimate(mm):null;if(currentEstimate){S.lastMonthEndEstimate=S.lastMonthEndEstimate||{};S.lastMonthEndEstimate[mm]=currentEstimate.net;}
  const netTile=`<div class="card net-income-tile ${future?'clickable-tile':''}" ${future?`role="button" tabindex="0" onclick="overviewExplain('${mm}')" onkeydown="if(event.key==='Enter')overviewExplain('${mm}')" title="Show forecast expenses"`:''}><div class="tile-title">${future?'PROJECTED NET INCOME':'NET INCOME'}</div><div class="metric" style="color:${netColor(future?tb.net:ta.net)}">${$(future?tb.net:ta.net)}</div>${currentEstimate?`<div class="net-estimate"><span>Est. month-end</span><b>${$(currentEstimate.net)}</b></div>`:`<div class="tile-small">${future?'Budget projection':closed?'Closed actual':'Actual so far'}</div>`}</div>`;
@@ -747,11 +764,11 @@ function v11Dash(){
 
 function bud(){
  if(!hasBudget(st.m))return `<div class=card><b>No budget for ${escHtml(st.m)}</b><p class=mu>The Budget sheet begins July 2026. Historical Actuals and Net Worth are available from Main Page, but budgets for this month are intentionally blank.</p></div>`;
- const mm=st.m,b=B(mm),index=MS.indexOf(mm),prev=index>0?MS[index-1]:null,previous=prev?A(prev):null;
+ const mm=st.m,b=B(mm),index=MS.indexOf(mm),prev3=[3,2,1].map(back=>index-back>=0?MS[index-back]:null).map(m=>m&&!isFuture(m)?A(m):null);
  let html=`<div class="card sticky"><div class="row"><b>Net income</b><b id="ni"></b></div><div class="row"><b>Cash Flow · after saving &amp; investing</b><b id="na"></b></div></div><p class="mu">Edit ${escHtml(mm)} budgets. The summary stays pinned and recalculates as you type.</p>`;
  let kind=null;
  D.c.forEach((c,i)=>{if(c[1]!==kind){if(kind)html+='</div>';kind=c[1];html+=`<div class="budget-section ${kind}"><div class="sec" style="margin:0 0 5px">${SN[kind]}</div>`;}
- html+=`<div class="row"><span style="min-width:0;flex:1"><b style="font-size:14px;font-weight:650">${escHtml(c[0])}</b><br><span class="mu">Prev. month ${previous?$2(previous[i]):'—'}</span></span>${i===tithingIndex()&&monthIndex(mm)>=monthIndex(currentMonth())?`<div style="text-align:right"><b>${$2(b[i])}</b><div class="mu">10% deposited wages + $20 · automatic</div></div>`:`<input class="n" data-budget-index="${i}" inputmode="decimal" value="${b[i]??0}" aria-label="Budget for ${escAttr(c[0])}" onchange="sb(${i},this.value)">`}</div>`;});
+ html+=`<div class="row"><span style="min-width:0;flex:1"><b style="font-size:14px;font-weight:650">${escHtml(c[0])}</b><br><span class="mu">Prev. 3 months ${prev3.map(v=>v?$2(v[i]):'—').join(', ')}</span></span>${i===tithingIndex()&&monthIndex(mm)>=monthIndex(currentMonth())?`<div style="text-align:right"><b>${$2(b[i])}</b><div class="mu">10% deposited wages + $20 · automatic</div></div>`:`<input class="n" data-budget-index="${i}" inputmode="decimal" value="${b[i]??0}" aria-label="Budget for ${escAttr(c[0])}" onchange="sb(${i},this.value)">`}</div>`;});
  if(kind)html+='</div>';setTimeout(nn,0);return html;
 }
 function nn(){const ni=document.getElementById('ni'),na=document.getElementById('na');if(!ni||!na)return;const t=T(B(st.m));ni.innerHTML=`<span style="color:${netColor(t.net)}">${$(t.net)}</span>`;na.textContent=$(t.cash)}
@@ -790,6 +807,7 @@ function tg(j){const i=st.ss.indexOf(j);i<0?st.ss.push(j):st.ss.splice(i,1);cons
 function bulk(a){
  if(!st.ss.length)return;
  const selected=[...st.ss].filter(j=>S.t[j]&&!S.cm?.[S.t[j].m]);
+ if(selected.some(j=>S.t[j]?.splitGroup))return alert('A selected transaction contains linked allocations. Open Edit / Split to change those allocations together; bulk actions cannot alter them.');
  if(a==='d'){
   if(!confirm('Remove '+selected.length+' transactions? Imported bank transactions will also be suppressed on future syncs.'))return;
   S.suppressedPlaid=S.suppressedPlaid||{};
@@ -848,6 +866,7 @@ function retirementLedger(mm){const rows=(S.retirementEvents||[]).filter(x=>x.m=
 function rc(j,v){setDraftCategory(j,+v<0?'transfer':String(v))}
 function dl(j){
  const t=S.t[j];if(!t||S.cm?.[t.m])return alert('Closed months are locked.');
+ if(t.splitGroup)return alert('This transaction has linked allocations. Use Edit / Split to change or remove the allocations together.');
  const imported=!!t.pid;if(!confirm(imported?'Remove this imported transaction from the app and suppress it on future Plaid syncs? The bank transaction itself is not deleted.':'Delete this manual transaction?'))return;
  if(imported){S.suppressedPlaid=S.suppressedPlaid||{};const tomb={at:timestampNow(),month:t.m,n:t.n,amount:t.signed};S.suppressedPlaid[t.pid]=tomb;if(t.pending_id)S.suppressedPlaid[t.pending_id]=tomb;}
  if(!t.rv)actualTouched(t.m);S.t.splice(j,1);st.drafts={};save();go();
@@ -1092,7 +1111,6 @@ function aiInsights(){if(!D)return '';const m=st.m,a=A(m),b=B(m),x=[];D.c.forEac
 let budgyHistory=[];
 function closeBudgy(){document.getElementById('budgyPanel').hidden=true}
 function appendBudgy(role,message){const box=document.getElementById('budgyMessages'),el=document.createElement('div');el.className='budgy-message '+role;el.textContent=message;box.appendChild(el);box.scrollTop=box.scrollHeight;return el}
-async function sendBudgy(){const f=document.getElementById('budgyInput'),question=f.value.trim();if(!question)return;f.value='';appendBudgy('user',question);const placeholder=appendBudgy('assistant','Thinking…');const sb=document.getElementById('budgySend');sb.disabled=true;try{const m=st.m,a=A(m),b=B(m),categories=D.c.map((c,i)=>({name:c[0],type:c[1],actual:a[i]||0,budget:b[i]||0})),accountBalances=effectiveAccounts().map(t=>({name:t.displayName,balance:t.effective,kind:accountKind(t),source:t.source,updated:t.updated}));const summary={month:m,closed:!!S.cm?.[m],categories,accounts:accountBalances,subscriptions:S.subscriptions||[],netCashChange:cashFlow(m),reconciliation:reconciliationInfo(m),bankSyncAt:D.bankSyncAt||null,retirement:retirementAmounts(m),monthEndEstimate:m===currentMonth()?monthEndEstimate(m):null,tithing:{budget:tithingTarget(m),paid:tithingIndex()>=0?A(m)[tithingIndex()]:null,actualTarget:tithingTarget(m,'actual')},openPreviousMonths:MS.filter(x=>monthIndex(x)<monthIndex(currentMonth())&&!S.cm?.[x])};const res=await fetch(CFG.u,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:CFG.k,action:'budgy',question,history:budgyHistory.slice(-8),summary})});const data=await res.json();if(data.err)throw Error(data.err);placeholder.textContent=data.reply||'No reply received.';budgyHistory.push({role:'user',text:question},{role:'assistant',text:placeholder.textContent});}catch(e){placeholder.textContent='Budgy is currently unavailable. Try again shortly; you can still use the Financial Insights card.'}finally{sb.disabled=false}}
 function changeSelectedMonth(delta){const next=MS[Math.max(0,Math.min(MS.length-1,MS.indexOf(st.m)+delta))];if(next){st.m=next;st.rangeWindows={};go()}}
 function returnCurrentMonth(){const current=currentMonth();if(MS.includes(current)){st.m=current;st.rangeWindows={};go()}}
 function openMonthPicker(){openPanel('Choose month',`<div class="month-dialog-grid">${MS.map(x=>`<button class="${x===st.m?'current':''}" onclick="st.m='${x}';st.rangeWindows={};closePanel();go()">${escHtml(x)}</button>`).join('')}</div>`)}
@@ -1132,7 +1150,7 @@ function reimbursementOutstanding(t){
  const settled=(S.refundSettlements||[]).reduce((n,entry)=>n+(entry.allocations||[]).filter(x=>x.key===id).reduce((s,x)=>s+(v15Cents(x.amount)||0),0),0);
  return Math.max(0,expected-written-oldReceipts-settled)/100;
 }
-function refundKey(t){return t.reimbursement?.id||(t.reimbursement.id=t.pid||'refund:'+S.t.indexOf(t)+':'+(t.d||''));}
+function refundKey(t){if(!t?.reimbursement)return '';if(t.reimbursement.id)return t.reimbursement.id;const fallback=t.pid||'refund:'+S.t.indexOf(t)+':'+(t.d||'');if(!S.cm?.[t.m])t.reimbursement.id=fallback;return fallback;}
 function matchRefund(enc){const id=decodeURIComponent(enc),t=reimbursementRows().find(x=>refundKey(x)===id);if(!t)return;const remaining=reimbursementOutstanding(t);const choices=S.t.filter(x=>!x.reimReceiptFor&&x!==t&&!x.tr&&!x.pending&&!S.cm?.[x.m]&&txnSigned(x)<0).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,70);
  openPanel('Match reimbursement',`<p class="mu">${escHtml(tidy(t.n))} · Outstanding ${$2(remaining)}. Choose an incoming bank deposit. It will no longer count as additional income or a second expense reduction.</p><div class="field"><label>Incoming refund / Venmo deposit</label><select id="refundDeposit">${choices.map(x=>`<option value="${S.t.indexOf(x)}">${escHtml(x.d)} · ${escHtml(tidy(x.n))} · ${$2(Math.abs(txnSigned(x)))}</option>`).join('')}</select></div><div class="field"><label>Reimbursement receipt accounting date</label><input type="date" id="refundReceiptDate" value="${escAttr(choices[0]?.d||dk(new Date()))}"><div class="mu">Use the date cash actually arrives, not the October allocation date. The original bank date is preserved.</div></div><button class="p" style="width:100%" onclick="confirmRefundMatch('${enc}')" ${choices.length?'':'disabled'}>Match selected deposit</button>`)}
 function confirmRefundMatch(enc){const t=reimbursementRows().find(x=>refundKey(x)===decodeURIComponent(enc)),deposit=S.t[+document.getElementById('refundDeposit')?.value];if(!t||!deposit||deposit.reimReceiptFor||S.cm?.[deposit.m])return alert('Deposit is unavailable or month is locked.');const receiptDate=document.getElementById('refundReceiptDate')?.value||deposit.d,receiptMonth=mk(receiptDate);if(!/^\d{4}-\d{2}-\d{2}$/.test(receiptDate)||S.cm?.[receiptMonth])return alert('Choose a valid receipt date in an open month.');if(Math.abs(txnSigned(deposit))>reimbursementOutstanding(t)+.01)return alert('Deposit exceeds the outstanding reimbursement. Split the deposit first if it includes other money.');const oldDepositMonth=deposit.m;deposit.bankDate=deposit.bankDate||deposit.d;deposit.d=receiptDate;deposit.m=receiptMonth;deposit.budgetDate=receiptDate;deposit.reimReceiptFor=refundKey(t);deposit.rv=0;actualTouched(oldDepositMonth);actualTouched(receiptMonth);closePanel();save();go()}
@@ -1436,7 +1454,7 @@ function go(){const today=currentMonth();if(st.lastCalendarMonth&&st.lastCalenda
  // Non-destructive migration from the V11 bottom navigation.
  if(st.t==='Budget'){st.t='Actuals';st.actualSection='budget'}if(!['Dashboard','Transactions','Actuals','Overview','Forecast','Settings'].includes(st.t))st.t='Dashboard';
  const views={Dashboard:dash,Transactions:txn,Actuals:act,Overview:overview,Forecast:v12Plan,Settings:settings};const monthViews=['Dashboard','Transactions','Actuals'].includes(st.t),names={Dashboard:'Home',Transactions:'Transactions',Actuals:'Actuals',Overview:'Overview',Forecast:'Plan',Settings:'Settings'},GEAR='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.65 1.65 0 0 0 15 19.4a1.65 1.65 0 0 0-1.4 1.64V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 8 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15 1.65 1.65 0 0 0 3 13.6H2.9a2 2 0 1 1 0-4H3A1.65 1.65 0 0 0 4.6 8a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1.4-1.64V2.9a2 2 0 1 1 4 0V3A1.65 1.65 0 0 0 16 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06-.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.64 1.4H21a2 2 0 1 1 0 4h-.09A1.65 1.65 0 0 0 19.4 15Z"/></svg>';
- m.innerHTML=`<div class="eyebrow">THE BUDG · V15</div><div class="top" style="gap:8px;margin:0 0 11px"><h1>${names[st.t]}</h1><div class="head-control">${monthViews?`<div class="month-nav"><button class="smallbtn" aria-label="Previous month" onclick="changeSelectedMonth(-1)">‹</button><button class="month-trigger" aria-label="Choose month" onclick="openMonthPicker()"><b>${escHtml(st.m)}</b><small>${isFuture(st.m)?'Projected':st.m===currentMonth()?'Current · live':'Historical'}</small></button><button class="smallbtn" aria-label="Next month" onclick="changeSelectedMonth(1)">›</button><button class="month-now smallbtn" onclick="returnCurrentMonth()">Current Month</button></div>`:''}${st.t!=='Settings'?`<button class="gear" aria-label="Settings" title="Settings" onclick="st.t='Settings';go()">${GEAR}</button>`:`<button class="smallbtn" onclick="st.t='Dashboard';go()">← Home</button>`}<button class="smallbtn" title="Toggle theme" aria-label="Toggle theme" onclick="setTheme(THEME==='dark'?'light':'dark')">◐</button></div></div><div class="top" style="margin-bottom:6px"><span id="sync-status" class="sync-pill ${SYNC_KIND}">${escHtml(SYNC_TEXT)}</span>${SYNC_KIND==='bad'?'<button class="smallbtn" onclick="push()">Retry</button>':''}</div>`+views[st.t]();
+ m.innerHTML=`<div class="eyebrow">THE BUDG · V16</div><div class="top" style="gap:8px;margin:0 0 11px"><h1>${names[st.t]}</h1><div class="head-control">${monthViews?`<div class="month-nav"><button class="smallbtn" aria-label="Previous month" onclick="changeSelectedMonth(-1)">‹</button><button class="month-trigger" aria-label="Choose month" onclick="openMonthPicker()"><b>${escHtml(st.m)}</b><small>${isFuture(st.m)?'Projected':st.m===currentMonth()?'Current · live':'Historical'}</small></button><button class="smallbtn" aria-label="Next month" onclick="changeSelectedMonth(1)">›</button><button class="month-now smallbtn" onclick="returnCurrentMonth()">Current Month</button></div>`:''}${st.t!=='Settings'?`<button class="gear" aria-label="Settings" title="Settings" onclick="st.t='Settings';go()">${GEAR}</button>`:`<button class="smallbtn" onclick="st.t='Dashboard';go()">← Home</button>`}<button class="smallbtn" title="Toggle theme" aria-label="Toggle theme" onclick="setTheme(THEME==='dark'?'light':'dark')">◐</button></div></div><div class="top" style="margin-bottom:6px"><span id="sync-status" class="sync-pill ${SYNC_KIND}">${escHtml(SYNC_TEXT)}</span>${SYNC_KIND==='bad'?'<button class="smallbtn" onclick="push()">Retry</button>':''}</div>`+views[st.t]();
  const ICONS={Dashboard:'<path d="M3 10 12 3l9 7v11H3zM9 21v-7h6v7"/>',Transactions:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',Actuals:'<path d="M3 18v-7M9 18V5M15 18v-9M21 18v-4"/>',Overview:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 4v16M3 14h18"/>',Forecast:'<path d="M4 19V5h16M7 15l4-4 3 2 6-7"/>'};const tabs=['Dashboard','Transactions','Actuals','Overview','Forecast'],review=S.t.filter(t=>t.m===currentMonth()&&!t.ig&&(t.rv||(t.pending&&!t.manuallyConfirmed))).length;
  n.innerHTML=`<div class="tabs">${tabs.map(t=>`<button class="${st.t===t?'on':''}" onclick="st.t='${t}';go()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[t]}</svg><span>${{Dashboard:'Home',Transactions:'Txns',Actuals:'Actuals',Overview:'Overview',Forecast:'Plan'}[t]}</span>${t==='Transactions'&&review?`<span class="review-dot" aria-label="${review} to review">${review>99?'99+':review}</span>`:''}</button>`).join('')}</div>`;
  syncUi();drawRange('income');drawRange('trends');drawRange('worth');if(st.t==='Overview'){drawOverviewSlider();requestAnimationFrame(v12AlignOverviewCurrent)}
@@ -1452,7 +1470,7 @@ function reviewPlanImpact(){const e=st.whatIfEvent;if(!e)return alert('No active
 function v12FinalBudgetPreview(){const e=st.whatIfEvent;if(!e)return;const p=planChanges(e);openPanel('Confirm future Budget changes',`<p class="mu">Review all ${p.changes.length} category changes before applying. Historical closed months and formula cells are protected.</p><div style="max-height:48vh;overflow:auto">${p.changes.map(x=>`<div class="row"><span>${escHtml(x.m)} · ${escHtml(D.c[x.i]?.[0]||'Category')}</span><span>${$2(x.old)} → <b>${$2(x.new)}</b></span></div>`).join('')}</div>${p.issues.length?`<div class="warn">${p.issues.map(escHtml).join('; ')}</div>`:''}<div class="review-actions"><button onclick="reviewPlanImpact()">Back</button><button class="p" onclick="applyPlanBudget()">Confirm &amp; Apply</button></div>`)}
 
 /* The Budg V15 production overlays: shared engine, compact inline review. */
-const V14_REV='15.0';
+const V14_REV='16.0';
 
 function v14OrdinaryCats(type){
  const income=type==='income';
@@ -1481,15 +1499,15 @@ function tcard(t){
  const j=S.t.indexOf(t),d=st.drafts?.[j]||{},kind=v14Kind(t,j),dest=d.dest!==undefined?d.dest:t.dest,c=d.c!==undefined?d.c:t.c;
  const cats=v14OrdinaryCats(kind),category=cats.some(x=>x.i===c)?c:cats[0]?.i;
  const choices=kind==='transfer'?v14TransferOpts(dest):cats.map(({c:x,i})=>`<option value="${i}" ${i===category?'selected':''}>${escHtml(x[0])}</option>`).join('');
- const pending=!!t.pending&&!t.manuallyConfirmed,reim=t.reimbursement?.expected>0,done=!t.rv;
+ const pending=!!t.pending&&!t.manuallyConfirmed,reim=t.reimbursement?.expected>0,done=!t.rv,lockedAllocation=!!t.v16AllocationType;
  const source=transactionAccountName(t),linked=!!t.pairedWith;
  return `<article class="card v14-review-card ${kind==='transfer'?'v14-transf':''}" data-v14-index="${j}">
- <div class="v14-review-head"><div style="min-width:0">${st.sel?`<input type="checkbox" ${st.ss.includes(j)?'checked':''} onchange="tg(${j})" style="float:left;margin:3px 7px 0 0">`:''}<div class="mu">${escHtml(dfmt(t.d))} · ${escHtml(source)}</div><button class="memo-expand" onclick="showTransactionMemo(${j})">${escHtml(tidy(String(t.n||'')))}</button>${t.pending?'<span class="v14-tag">Pending</span>':''}${done?'<span class="v14-tag">Reviewed</span>':''}${linked?'<span class="v14-tag">Matched</span>':''}${reim?'<span class="v14-tag">Reimbursable</span>':''}</div><div class="v15-txn-right"><b class="v14-reviewed-amount">${txnSigned(t)<0?'+':'−'}${$2(Math.abs(txnSigned(t)))}</b><button class="v15-delete" aria-label="Delete transaction ${escAttr(t.n||'')}" title="Delete transaction" onclick="dl(${j})" ${S.cm?.[t.m]?'disabled':''}>${'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2m-9 0 1 13h10l1-13M10 11v6m4-6v6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>'}</button></div></div>
- <div class="v14-inline"><div><label for="v14Kind${j}">Type</label><select id="v14Kind${j}" onchange="v14KindChange(${j},this.value)" ${S.cm?.[t.m]?'disabled':''}>${[['expense','Expense'],['income','Income'],['transfer','Transfer']].map(([k,l])=>`<option value="${k}" ${kind===k?'selected':''}>${l}</option>`).join('')}</select></div><div><label for="v14Cat${j}">${kind==='transfer'?'Destination':'Category'}</label><select id="v14Cat${j}" onchange="v14Choice(${j},this.value)" ${S.cm?.[t.m]?'disabled':''}>${choices}</select></div></div>
+ <div class="v14-review-head"><div style="min-width:0">${st.sel?`<input type="checkbox" ${st.ss.includes(j)?'checked':''} onchange="tg(${j})" style="float:left;margin:3px 7px 0 0">`:''}<div class="mu">${escHtml(dfmt(t.d))} · ${escHtml(source)}</div><button class="memo-expand" onclick="showTransactionMemo(${j})">${escHtml(tidy(String(t.n||'')))}</button>${t.pending?'<span class="v14-tag">Pending</span>':''}${done?'<span class="v14-tag">Reviewed</span>':''}${linked?'<span class="v14-tag">Matched</span>':''}${reim?'<span class="v14-tag">Reimbursable</span>':''}${t.v16AllocationType==='reimbursement'?'<span class="v14-tag">Reimbursement allocation</span>':''}</div><div class="v15-txn-right"><b class="v14-reviewed-amount">${txnSigned(t)<0?'+':'−'}${$2(Math.abs(txnSigned(t)))}</b><button class="v15-delete" aria-label="Delete transaction ${escAttr(t.n||'')}" onclick="dl(${j})" ${S.cm?.[t.m]||!!t.splitGroup?'disabled':''} title="${t.splitGroup?'Edit allocations to remove a split line':'Delete transaction'}">${'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2m-9 0 1 13h10l1-13M10 11v6m4-6v6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>'}</button></div></div>
+ <div class="v14-inline"><div><label for="v14Kind${j}">Type</label><select id="v14Kind${j}" onchange="v14KindChange(${j},this.value)" ${S.cm?.[t.m]||lockedAllocation?'disabled':''}>${[['expense','Expense'],['income','Income'],['transfer','Transfer']].map(([k,l])=>`<option value="${k}" ${kind===k?'selected':''}>${l}</option>`).join('')}</select></div><div><label for="v14Cat${j}">${kind==='transfer'?'Destination':'Category'}</label><select id="v14Cat${j}" onchange="v14Choice(${j},this.value)" ${S.cm?.[t.m]||lockedAllocation?'disabled':''}>${choices}</select></div></div>
  ${t.transferSuggestion&&!linked?`<div class="v14-help-line" style="color:var(--assets)">Possible paired transfer <button class="smallbtn" onclick="applyTransferPair('${encodeURIComponent(t.pid)}')">Match</button></div>`:''}
- <div class="v14-review-actions"><button class="p v14-primary" onclick="v14Review(${j})" ${S.cm?.[t.m]?'disabled':''}>${pending?'Review &amp; Save':done?'Save changes':'Review &amp; Save'}</button><button class="smallbtn" onclick="v14Reimbursable(${j})" ${S.cm?.[t.m]||kind==='transfer'||D.c[category]?.[1]==='i'||txnSigned(t)<=0?'disabled':''}>${reim?'Edit reimbursement':'Reimbursable'}</button><button class="smallbtn" onclick="v14EditSplit(${j})" ${S.cm?.[t.m]?'disabled':''}>Edit / Split</button></div></article>`;
+ <div class="v14-review-actions"><button class="p v14-primary" onclick="v14Review(${j})" ${S.cm?.[t.m]?'disabled':''}>${pending?'Review &amp; Save':done?'Save changes':'Review &amp; Save'}</button><button class="smallbtn" onclick="v14Reimbursable(${j})" ${S.cm?.[t.m]||!!t.splitGroup||kind==='transfer'||D.c[category]?.[1]==='i'||txnSigned(t)<=0?'disabled':''}>${reim?'Edit reimbursement':'Reimbursable'}</button><button class="smallbtn" onclick="v14EditSplit(${j})" ${S.cm?.[t.m]?'disabled':''}>Edit / Split</button></div></article>`;
 }
-function v14Review(j){const t=S.t[j];if(!t)return;const d=st.drafts[j]||{};const kind=v14Kind(t,j);if(kind==='transfer'&&!String(d.dest!==undefined?d.dest:t.dest||''))return alert('Select the transfer destination.');
+function v14Review(j){const t=S.t[j];if(!t)return;if(t.v16AllocationType){delete st.drafts[j];st.v14PendingApproved=j;try{confirmT(j);}finally{st.v14PendingApproved=null;}return;}const d=st.drafts[j]||{};const kind=v14Kind(t,j);if(kind==='transfer'&&!String(d.dest!==undefined?d.dest:t.dest||''))return alert('Select the transfer destination.');
  if(kind!=='transfer'){const allowed=v14OrdinaryCats(kind);if(!allowed.some(x=>x.i===(d.c??t.c)))st.drafts[j]={...d,kind,c:allowed[0]?.i??t.c,tr:false};}
  else st.drafts[j]={...d,kind,tr:true,countTransfer:savingsCategoryForDestination(d.dest!==undefined?d.dest:t.dest)>=0};
  // Review & Save is itself the explicit confirmation of a pending transaction.
@@ -1504,69 +1522,132 @@ function v14SaveRefund(j){const t=S.t[j],total=Math.abs(txnSigned(t)),amount=Num
  else{t.reimbursement={...(t.reimbursement||{}),expected:amount,allocationDate:t.d,createdAt:t.reimbursement?.createdAt||timestampNow()};refundKey(t);}
  actualTouched(t.m);closePanel();save();go();}
 
+function v16RefundAvailable(key,excludeGroup=''){
+ const target=reimbursementRows().find(t=>refundKey(t)===key);if(!target)return 0;
+ const already=(S.refundSettlements||[]).filter(s=>s.source==='v16-split'&&s.splitGroup===excludeGroup)
+  .flatMap(s=>s.allocations||[]).filter(a=>a.key===key).reduce((n,a)=>n+(v15Cents(a.amount)||0),0);
+ return (v15Cents(reimbursementOutstanding(target))||0)+already;
+}
+function v16SplitType(t){return t.v16AllocationType|| (t.v14SettlementId&&t.reimReceiptFor?'reimbursement':t.tr?'transfer':D.c[t.c]?.[1]==='i'?'income':'expense');}
+function v16SplitRoot(t){const lines=t.splitGroup?S.t.filter(x=>x.splitGroup===t.splitGroup):[t];return lines.find(x=>!x.virtualSplit)||lines[0];}
 function v14EditSplit(j){
- const t=S.t[j];if(!t||S.cm?.[t.m])return alert('Closed month is locked.');
- if(t.pending&&!t.manuallyConfirmed)return alert('Review & Save this pending transaction before splitting it.');
- if(t.tr||v14Kind(t,j)==='transfer')return alert('Transfers cannot be split.');
- const lines=t.splitGroup?S.t.filter(x=>x.splitGroup===t.splitGroup):[t],root=lines.find(x=>!x.virtualSplit)||lines[0],index=S.t.indexOf(root);
- if(t.reimbursement?.expected||lines.some(x=>x.reimbursement?.expected))return alert('Settle or remove an existing reimbursement before changing split allocations.');
- st.v14SplitIndex=index;
- st.v15SplitKind=v14Kind(root,index)==='income'?'income':'expense';
- const total=lines.reduce((n,x)=>n+Math.round(Math.abs(txnSigned(x))*100),0)/100;
- st.v14SplitDraft=lines.map(x=>({c:x.c,a:Math.round(Math.abs(txnSigned(x))*100)/100}));
+ const selected=S.t[j];if(!selected||S.cm?.[selected.m])return alert('Closed month is locked.');
+ const root=v16SplitRoot(selected),index=S.t.indexOf(root);
+ if(root.pending&&!root.manuallyConfirmed)return alert('Review and save the pending transaction first.');
+ if(root.pairedWith)return alert('This account transfer is already paired. Unpair it before splitting.');
+ if(root.reimbursement?.expected||root.reimReceiptFor&&!root.v16AllocationType)return alert('Resolve the original reimbursement before editing this deposit.');
+ const lines=root.splitGroup?S.t.filter(x=>x.splitGroup===root.splitGroup):[root];
+ if(lines.some(x=>x.reimbursement?.expected))return alert('Settle or remove existing expense reimbursements before editing this split.');
+ if(lines.some(x=>x.reimReceiptFor&&!x.v16AllocationType))return alert('This deposit has a legacy reimbursement match. Remove it before editing.');
+ st.v14SplitIndex=index;st.v16SplitRootPid=root.pid||'';
+ st.v14SplitDraft=lines.map(t=>({type:v16SplitType(t),c:t.c,a:Math.round(Math.abs(txnSigned(t))*100)/100,
+  dest:t.dest||'',key:t.v16ReimbursementKey||((S.refundSettlements||[]).find(s=>s.id===t.v14SettlementId)?.allocations||[])[0]?.key||''}));
  st.v14SplitInitialJSON=JSON.stringify(st.v14SplitDraft);
- openPanel('Edit transaction',`<div class="picker-grid"><div class="field"><label>Date</label><input id="editTxnDate" type="date" value="${escAttr(root.d)}"></div><div class="field"><label>Amount</label><input id="editTxnAmount" inputmode="decimal" type="number" min="0.01" step="0.01" value="${total}" oninput="v14UpdateSplitLeft()"></div></div><details open class="v15-split-details"><summary>${st.v15SplitKind==='income'?'Income':'Expense'} categories</summary><div id="v14SplitRows"></div><button class="smallbtn" onclick="v14AddSplitLine()">+ Add line</button></details><div class="review-actions"><button class="p" style="flex:1" onclick="v14SaveEdit(${index})">Save</button><button onclick="v14CancelEditor()">Cancel</button></div>`);
+ const total=lines.reduce((n,x)=>n+Math.round(Math.abs(txnSigned(x))*100),0)/100;
+ const incoming=Number(root.signed)<0;
+ openPanel('Edit transaction',`<div class="picker-grid"><div class="field"><label>Accounting date</label><input id="editTxnDate" type="date" value="${escAttr(root.d)}"></div><div class="field"><label>${root.pid&&!root.manual?'Bank amount · fixed':'Transaction amount'}</label><input id="editTxnAmount" inputmode="decimal" type="number" min="0.01" step="0.01" value="${total.toFixed(2)}" ${root.pid&&!root.manual?'readonly':''} oninput="v14UpdateSplitLeft()"></div></div>
+ <div class="mu">${incoming?'Incoming deposit':'Outgoing payment'} · Keep the downloaded bank transaction. Allocate every cent only once.</div>
+ <div id="v14SplitRows"></div><div class="v16-split-actions"><button class="smallbtn" onclick="v14AddSplitLine()">+ Add allocation</button><button class="smallbtn" onclick="v16AddRefundLine()">Apply as reimbursement</button></div>
+ <div class="review-actions"><button class="p" onclick="v14SaveEdit(${index})">Save allocations</button><button onclick="v14CancelEditor()">Cancel</button></div>`);
  v14RenderSplits();
 }
-
+function v16SplitOptions(type,sel){return v14OrdinaryCats(type).map(({c,i})=>`<option value="${i}" ${i===Number(sel)?'selected':''}>${escHtml(c[0])}</option>`).join('');}
+function v16SplitTarget(x,i){
+ if(x.type==='reimbursement'){
+  const choices=reimbursementRows().filter(t=>v16RefundAvailable(refundKey(t),S.t[st.v14SplitIndex]?.splitGroup||'')>0);
+  return `<label>Outstanding expense</label><select aria-label="Reimbursable expense ${i+1}" onchange="st.v14SplitDraft[${i}].key=this.value">${choices.map(t=>{const key=refundKey(t);return `<option value="${escAttr(key)}" ${key===x.key?'selected':''}>${escHtml(tidy(t.n))} · ${$2(v16RefundAvailable(key,S.t[st.v14SplitIndex]?.splitGroup||'')/100)}</option>`}).join('')}</select>`;
+ }
+ if(x.type==='transfer')return `<label>Transfer destination</label><select aria-label="Transfer destination ${i+1}" onchange="st.v14SplitDraft[${i}].dest=this.value"><option value="">Choose destination</option>${v14TransferOpts(x.dest)}</select>`;
+ return `<label>Category</label><select aria-label="Split category ${i+1}" onchange="st.v14SplitDraft[${i}].c=+this.value">${v16SplitOptions(x.type,x.c)}</select>`;
+}
 function v14RenderSplits(){
  const node=document.getElementById('v14SplitRows');if(!node)return;
- const rows=st.v14SplitDraft||[],cats=v14OrdinaryCats(st.v15SplitKind||'expense');
- node.innerHTML=rows.map((x,i)=>`<div class="v15-split-line"><select aria-label="Split category ${i+1}" onchange="st.v14SplitDraft[${i}].c=+this.value">${cats.map(({c,i:idx})=>`<option value="${idx}" ${idx===x.c?'selected':''}>${escHtml(c[0])}</option>`).join('')}</select><input aria-label="Split amount ${i+1}" inputmode="decimal" type="number" min="0.01" step="0.01" value="${x.a}" oninput="st.v14SplitDraft[${i}].a=this.value;v14UpdateSplitLeft()"><button class="smallbtn v15-remove-split" aria-label="Remove split ${i+1}" onclick="v14RemoveSplit(${i})" ${rows.length===1?'disabled':''}>×</button></div>`).join('')+`<div class="row"><span class="mu">Remaining</span><b id="v14SplitLeft"></b></div>`;
+ const rows=st.v14SplitDraft||[];
+ node.innerHTML=rows.map((x,i)=>`<div class="v16-split-line"><div class="v16-split-top"><label>Allocation ${i+1}<select aria-label="Allocation type ${i+1}" onchange="v16SplitChangeType(${i},this.value)">${[['expense','Expense'],['income','Income'],['reimbursement','Reimbursement'],['transfer','Transfer']].map(([k,l])=>`<option value="${k}" ${x.type===k?'selected':''}>${l}</option>`).join('')}</select></label><label>Amount<input aria-label="Split amount ${i+1}" inputmode="decimal" type="number" min="0.01" step="0.01" value="${x.a}" oninput="st.v14SplitDraft[${i}].a=this.value;v14UpdateSplitLeft()"></label><button class="smallbtn v15-remove-split" aria-label="Remove allocation ${i+1}" onclick="v14RemoveSplit(${i})" ${rows.length===1?'disabled':''}>×</button></div><div class="v16-split-target">${v16SplitTarget(x,i)}</div></div>`).join('')+`<div class="row"><span class="mu">Unallocated</span><b id="v14SplitLeft"></b></div>`;
  v14UpdateSplitLeft();
 }
-function v14UpdateSplitLeft(){const n=Number(document.getElementById('editTxnAmount')?.value)||0;const sum=(st.v14SplitDraft||[]).reduce((a,b)=>a+(+b.a||0),0);const el=document.getElementById('v14SplitLeft');if(el){const left=n-sum;el.textContent=$2(left);el.style.color=Math.abs(left)<.01?'var(--grn)':'var(--red)';}}
-
-function v14AddSplitLine(){
- const rows=st.v14SplitDraft||[],total=Math.round((+(document.getElementById('editTxnAmount')?.value)||0)*100);
- const spent=rows.reduce((n,x)=>n+Math.round((Number(x.a)||0)*100),0),first=v14OrdinaryCats(st.v15SplitKind||'expense')[0]?.i;
- rows.push({c:rows[0]?.c??first,a:Math.max(0,total-spent)/100});v14RenderSplits();
+function v16SplitChangeType(i,type){const x=st.v14SplitDraft?.[i];if(!x||!['income','expense','transfer','reimbursement'].includes(type))return;
+ x.type=type;
+ if(type==='income'||type==='expense'){x.c=v14OrdinaryCats(type).some(y=>y.i===x.c)?x.c:v14OrdinaryCats(type)[0]?.i??-1;}
+ if(type==='reimbursement'){x.key=reimbursementRows().find(t=>v16RefundAvailable(refundKey(t),S.t[st.v14SplitIndex]?.splitGroup||'')>0)?.reimbursement?.id||'';}
+ v14RenderSplits();
 }
-function v14RemoveSplit(i){st.v14SplitDraft.splice(i,1);v14RenderSplits()}
-
-function v14SaveEdit(j){
- const original=S.t[j],date=document.getElementById('editTxnDate')?.value,amountRaw=document.getElementById('editTxnAmount')?.value;
- const cents=v15Cents(amountRaw),month=mk(date||'');
- if(!original||S.cm?.[original.m]||S.cm?.[month]||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date||'')||cents==null||cents<=0)return alert('Enter a date and positive amount in an open month.');
- const rows=st.v14SplitDraft||[],cats=v14OrdinaryCats(st.v15SplitKind||'expense'),validated=[];
- // Read the current form values, including an input that has not blurred yet.
- const controls=[...document.querySelectorAll('#v14SplitRows .v15-split-line')];
- if(controls.length!==rows.length||!rows.length)return alert('Reload the split editor and try again.');
- for(const el of controls){
-  const c=Number(el.querySelector('select')?.value),a=v15Cents(el.querySelector('input')?.value);
-  if(a==null||a<=0||!cats.some(x=>x.i===c))return alert('Each split needs a positive amount and matching '+(st.v15SplitKind||'expense')+' category.');
-  validated.push({c,a});
+function v14UpdateSplitLeft(){const total=v15Cents(document.getElementById('editTxnAmount')?.value)||0;const sum=(st.v14SplitDraft||[]).reduce((n,x)=>n+(v15Cents(x.a)||0),0);const el=document.getElementById('v14SplitLeft');if(el){el.textContent=$2((total-sum)/100);el.style.color=total===sum?'var(--grn)':'var(--red)';}}
+function v14AddSplitLine(){const rows=st.v14SplitDraft||[],total=v15Cents(document.getElementById('editTxnAmount')?.value)||0,spent=rows.reduce((n,x)=>n+(v15Cents(x.a)||0),0);const type=rows[0]?.type==='income'?'income':'expense';rows.push({type,c:v14OrdinaryCats(type)[0]?.i??-1,a:Math.max(0,total-spent)/100,dest:'',key:''});v14RenderSplits();}
+function v16AddRefundLine(){const root=S.t[st.v14SplitIndex],gid=root?.splitGroup||'';
+ const choice=reimbursementRows().find(t=>v16RefundAvailable(refundKey(t),gid)>0);
+ if(!choice)return alert('No outstanding reimbursable expense is available. Mark the original expense reimbursable first.');
+ const rows=st.v14SplitDraft||[],available=v16RefundAvailable(refundKey(choice),gid),total=v15Cents(document.getElementById('editTxnAmount')?.value)||0,used=rows.reduce((n,x)=>n+(v15Cents(x.a)||0),0);
+ const remaining=Math.max(0,total-used),ordinary=rows.find(x=>x.type==='income'||x.type==='expense');
+ if(!remaining&&ordinary){
+  const ordinaryCents=v15Cents(ordinary.a)||0;
+  if(ordinaryCents<=available){ordinary.type='reimbursement';ordinary.key=refundKey(choice);ordinary.c=choice.c;ordinary.dest='';v14RenderSplits();return;}
+  const amount=available;ordinary.a=(ordinaryCents-amount)/100;rows.push({type:'reimbursement',key:refundKey(choice),a:amount/100,c:choice.c,dest:''});v14RenderSplits();return;
  }
- if(validated.reduce((n,x)=>n+x.a,0)!==cents)return alert('Split amounts must add up to '+$2(cents/100)+'. No changes saved.');
- const group=original.splitGroup,oldLines=group?S.t.filter(x=>x.splitGroup===group):[original],root=oldLines.find(x=>!x.virtualSplit)||oldLines[0];
- if(root!==original)return alert('The transaction was refreshed. Reopen and try again.');
- if(oldLines.some(x=>x.reimbursement?.expected||x.reimReceiptFor||x.writeoffFor))return alert('Resolve reimbursements before editing this split.');
- const originalSign=Math.sign(Number(root.signed)||((st.v15SplitKind==='income')?-1:1))||1;
- const bankAmount=Math.abs(Number(root.bankAmount??root.a)),gid=group||'split:'+Date.now()+':'+Math.random().toString(36).slice(2,8);
- const rootUpdate={...root,d:date,m:month,budgetDate:date,c:validated[0].c,
-  bankDate:root.bankDate||root.d,bankAmount,adjustedAmount:validated[0].a/100,
-  signed:originalSign*bankAmount,kind:st.v15SplitKind,splitGroup:validated.length>1?gid:null,sp:validated.length>1?1:null};
- if(validated.length===1){rootUpdate.adjustedAmount=Math.abs(validated[0].a/100-bankAmount)<.005?null:validated[0].a/100;}
- const children=validated.slice(1).map(line=>({...rootUpdate,pid:undefined,pending_id:'',pending_transaction_id:'',bankAmount:null,bankDate:null,
-  a:line.a/100,adjustedAmount:null,signed:originalSign*line.a/100,c:line.c,rv:root.rv,
-  splitGroup:gid,sp:1,virtualSplit:true,pending:false,manuallyConfirmed:false,awaitingPosted:false,
-  reimbursement:undefined,reimReceiptFor:null,pairedWith:null,transferSuggestion:null,mirrorTransfer:false}));
- const oldList=S.t,newList=oldList.filter(x=>!oldLines.includes(x));newList.splice(Math.min(oldList.indexOf(root),newList.length),0,rootUpdate,...children);
- const savedTotal=[rootUpdate,...children].reduce((n,x)=>n+Math.round(Math.abs(txnSigned(x))*100),0);
- if(savedTotal!==cents)return alert('Split validation failed. No changes saved.');
- S.t=newList;const persisted=newList.filter(x=>x===rootUpdate||children.includes(x));
- if(persisted.length!==validated.length||persisted.reduce((n,x)=>n+Math.round(Math.abs(txnSigned(x))*100),0)!==cents){S.t=oldList;return alert('Split save was rolled back.');}
- st.v14SplitDraft=null;actualTouched(original.m);actualTouched(month);closePanel();save();go();
+ if(remaining>0){const amount=Math.min(available,remaining);rows.push({type:'reimbursement',key:refundKey(choice),a:amount/100,c:choice.c,dest:''});v14RenderSplits();return;}
+ alert('Reduce another allocation before adding a reimbursement.');
+}
+function v14RemoveSplit(i){st.v14SplitDraft.splice(i,1);v14RenderSplits();}
+function v14SaveEdit(j){
+ const old=S.t[j],root=old&&v16SplitRoot(old),date=document.getElementById('editTxnDate')?.value,month=mk(date||''),amount=v15Cents(document.getElementById('editTxnAmount')?.value);
+ if(!root||root!==old||S.cm?.[root.m]||S.cm?.[month]||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date||'')||!amount||amount<=0)return alert('Enter an accounting date and positive amount for an open month.');
+ const oldLines=root.splitGroup?S.t.filter(x=>x.splitGroup===root.splitGroup):[root],gid=root.splitGroup||'split:'+Date.now()+':'+Math.random().toString(36).slice(2,7);
+ if(root.pairedWith||oldLines.some(x=>S.cm?.[x.m]))return alert('A linked transfer or closed-month allocation cannot be changed.');
+ const bankCents=v15Cents(root.bankAmount??root.a);
+ if(root.pid&&!root.manual&&amount!==bankCents)return alert('Bank amount cannot be changed. All allocations must total the downloaded transaction.');
+ const rows=st.v14SplitDraft||[],controls=[...document.querySelectorAll('#v14SplitRows .v16-split-line')];
+ if(!rows.length||rows.length!==controls.length)return alert('Reload the allocation editor. No changes saved.');
+ const allocations=[],perRefund={};let sum=0;
+ for(let i=0;i<controls.length;i++){
+  const el=controls[i],type=el.querySelector('[aria-label^="Allocation type"]')?.value,
+   cents=v15Cents(el.querySelector('[aria-label^="Split amount"]')?.value),target=el.querySelector('.v16-split-target select')?.value;
+  if(!['expense','income','transfer','reimbursement'].includes(type)||!cents||cents<=0)return alert('Every allocation requires a valid type and positive amount.');
+  const a={type,cents,c:-1,dest:'',key:''};
+  if(type==='income'||type==='expense'){
+   a.c=Number(target);if(!v14OrdinaryCats(type).some(x=>x.i===a.c))return alert('Choose a valid '+type+' category.');
+  }else if(type==='transfer'){
+   a.dest=String(target||'');if(!a.dest)return alert('Choose a transfer destination.');a.c=savingsCategoryForDestination(a.dest);if(a.c<0)a.c=ci('Misc');
+  }else{
+   if(Number(root.signed)>=0)return alert('Apply as reimbursement is only for incoming deposits.');
+   a.key=String(target||'');const targetExpense=reimbursementRows().find(t=>refundKey(t)===a.key);
+   if(!targetExpense)return alert('Select an existing outstanding reimbursable expense.');
+   a.c=targetExpense.c;perRefund[a.key]=(perRefund[a.key]||0)+cents;
+  }
+  sum+=cents;allocations.push(a);
+ }
+ if(sum!==amount)return alert('Allocations must equal '+$2(amount/100)+' exactly. Nothing saved.');
+ for(const [key,cents] of Object.entries(perRefund))if(cents>v16RefundAvailable(key,root.splitGroup||''))return alert('The reimbursement exceeds the outstanding amount for '+(reimbursementRows().find(t=>refundKey(t)===key)?.n||'the expense')+'. No changes saved.');
+ const existing=(S.refundSettlements||[]).filter(x=>x.source==='v16-split'&&x.splitGroup===root.splitGroup);
+ if(oldLines.some(x=>x.reimReceiptFor&&!x.v16AllocationType)||oldLines.some(x=>x.reimbursement?.expected))return alert('Resolve original reimbursement links before editing.');
+ const originalSign=Math.sign(Number(root.signed)||-1),baseAmount=amount/100;
+ const receiptAllocations=allocations.filter(x=>x.type==='reimbursement').map(x=>({key:x.key,amount:x.cents/100}));
+ const settlementId=receiptAllocations.length?'v16settlement:'+gid:null;
+ const template={...root,d:date,m:month,budgetDate:date,bankDate:root.bankDate||root.d,bankAmount:(root.bankAmount??root.a),
+  signed:originalSign*(root.bankAmount??root.a),splitGroup:(allocations.length>1||settlementId)?gid:null,sp:(allocations.length>1||settlementId)?1:null};
+ const build=(x,i)=>{
+  const child=i>0,t={...template};t.c=x.c;t.tr=x.type==='transfer'?1:0;t.dest=x.type==='transfer'?x.dest:null;t.countTransfer=x.type==='transfer'&&savingsCategoryForDestination(x.dest)>=0;
+  t.kind=x.type==='reimbursement'?'expense':x.type;t.v16AllocationType=x.type;t.v16ReimbursementKey=x.type==='reimbursement'?x.key:null;
+  t.reimReceiptFor=x.type==='reimbursement'?'settlement:'+settlementId:null;t.v14SettlementId=x.type==='reimbursement'?settlementId:null;
+  t.adjustedAmount=x.cents/100;t.splitGroup=(allocations.length>1||settlementId)?gid:null;t.sp=(allocations.length>1||settlementId)?1:null;
+  if(child){t.pid=undefined;t.pending_id='';t.pending_transaction_id='';t.bankAmount=null;t.bankDate=null;t.a=x.cents/100;t.signed=originalSign*(x.cents/100);t.virtualSplit=true;t.pending=false;t.manuallyConfirmed=false;t.awaitingPosted=false;t.reimbursement=undefined;t.pairedWith=null;t.transferSuggestion=null;t.mirrorTransfer=false;}
+  else{t.virtualSplit=false;t.a=root.a;t.signed=originalSign*(root.bankAmount??root.a);t.reimbursement=undefined;}
+  return t;
+ };
+ const nextLines=allocations.map(build),oldState={t:S.t,refundSettlements:S.refundSettlements};
+ const nextTx=S.t.filter(x=>!oldLines.includes(x));nextTx.splice(Math.min(S.t.indexOf(root),nextTx.length),0,...nextLines);
+ const ledger=(S.refundSettlements||[]).filter(x=>!existing.includes(x));
+ if(settlementId)ledger.push({id:settlementId,source:'v16-split',splitGroup:gid,depositPid:root.pid||'',date,month,method:'bank',accountId:root.aid||'',total:receiptAllocations.reduce((n,x)=>n+x.amount,0),allocations:receiptAllocations,createdAt:timestampNow()});
+ // The whole replacement and its settlement ledger are committed as a single state save.
+ S.t=nextTx;S.refundSettlements=ledger;
+ const check=v16IntegrityIssues().filter(x=>x.code==='split-mismatch'||x.code==='refund-overpay'||x.code==='linked-settlement');
+ if(check.length){S.t=oldState.t;S.refundSettlements=oldState.refundSettlements;return alert('Could not save allocation: '+check[0].detail);}
+ actualTouched(root.m);actualTouched(month);st.v14SplitDraft=null;st.v14SplitInitialJSON=null;
+ const partial=receiptAllocations.map(a=>({key:a.key,target:reimbursementRows().find(t=>refundKey(t)===a.key)})).filter(x=>x.target&&reimbursementOutstanding(x.target)>.005);
+ closePanel();save();go();
+ if(partial.length){const owing=partial.reduce((n,x)=>n+reimbursementOutstanding(x.target),0);if(confirm('Payment matched. Write off remaining '+$2(owing)+'?\nOK: expense this month. Cancel: keep outstanding.')){
+  const open=currentMonth();if(S.cm?.[open])return alert('Current month is closed. Remaining balance stays outstanding.');
+  partial.forEach(({key,target})=>{const c=v15Cents(reimbursementOutstanding(target))||0;if(!c)return;S.t.push({d:dk(new Date()),m:open,n:'Unrecovered reimbursement · '+tidy(target.n),a:c/100,signed:c/100,c:target.c,rv:0,tr:0,manual:1,pending:false,writeoffFor:key});target.reimbursement.writtenOff=(v15Cents(target.reimbursement.writtenOff)||0)/100+c/100;});actualTouched(open);save();go();
+ }}
 }
 function v15Cents(v){if(v==null||String(v).trim()===''||!Number.isFinite(Number(v))||Number(v)<0)return null;const cents=Math.round(Number(v)*100);return Math.abs(cents-Number(v)*100)<.0001?cents:null;}
 function v14CancelEditor(){if(!v14PanelDirty()||confirm('Discard changes?'))closePanel()}
@@ -1603,7 +1684,7 @@ function v14ChooseSettlement(encoded,checked){const key=decodeURIComponent(encod
 function v14SettlementEdit(encoded,value){st.v14SettleAmounts[decodeURIComponent(encoded)]=Number(value);v14SettleSum();}
 function v14SettleSum(){const el=document.getElementById('v14SettlementTotal');if(el)el.textContent=$2(st.v14SettleChosen.reduce((n,k)=>n+(+st.v14SettleAmounts[k]||0),0));}
 function v14SettleMethodChange(){const method=document.getElementById('v14SettleMethod')?.value,el=document.getElementById('v14SettleMethodDetails');if(!el)return;
- if(method==='bank'){const pool=S.t.filter(t=>!t.reimReceiptFor&&!t.tr&&!t.pending&&!t.rv&&txnSigned(t)<0&&!S.cm?.[t.m]&&!t.v14SettlementId);el.innerHTML=`<div class="field"><label>Matching deposit</label><select id="v14SettleDeposit"><option value="">Choose a posted deposit</option>${pool.map(t=>`<option value="${S.t.indexOf(t)}">${escHtml(t.d)} · ${escHtml(tidy(t.n))} · ${$2(t.a)}</option>`).join('')}</select></div>`;}
+ if(method==='bank'){const pool=S.t.filter(t=>!t.reimReceiptFor&&!t.tr&&!t.pending&&!t.rv&&!t.splitGroup&&txnSigned(t)<0&&!S.cm?.[t.m]&&!t.v14SettlementId);el.innerHTML=`<div class="field"><label>Matching deposit</label><select id="v14SettleDeposit"><option value="">Choose a posted deposit</option>${pool.map(t=>`<option value="${S.t.indexOf(t)}">${escHtml(t.d)} · ${escHtml(tidy(t.n))} · ${$2(t.a)}</option>`).join('')}</select></div>`;}
  else if(method==='other'){el.innerHTML=`<div class="field"><label>Account</label><select id="v14SettleOther">${(S.manualAccounts||[]).map(a=>`<option value="${escAttr(a.id)}">${escHtml(a.name)}</option>`).join('')}</select></div>`;}
  else el.innerHTML='';}
 
@@ -1687,6 +1768,105 @@ function v14UpdateRulePreview(){const x=v14RuleConditions(),rows=v14RuleMatching
 function v14CreateRule(){const x=v14RuleConditions(),dest=x.type==='transfer'?document.getElementById('v14RuleDest')?.value:'',c=x.type==='transfer'?savingsCategoryForDestination(dest):Number(document.getElementById('v14RuleCategory')?.value);if(x.k.length<3||x.type==='transfer'&&!dest||x.type!=='transfer'&&!v14OrdinaryCats(x.type).some(z=>z.i===c))return alert('Enter a rule pattern and valid destination/category.');if(S.rl.some(r=>String(r.k).toLowerCase()===x.k&&String(r.accountId||'')===x.accountId))return alert('A matching rule already exists. Edit the existing rule first.');
  const r={k:x.k,lo:'',hi:'',c:c>=0?c:ci('Misc'),dest:dest||null,accountId:x.accountId,ok:true,createdAt:timestampNow()};S.rl.unshift(r);if(x.apply==='open'){for(const t of v14RuleMatching(x.k,x.accountId)){if(t.rv&&!t.pending&&!S.cm?.[t.m]&&!t.pairedWith){if(dest){if(Number(t.signed)>0){t.tr=1;t.dest=dest;t.countTransfer=savingsCategoryForDestination(dest)>=0;t.rv=0;}}else{t.c=c;t.tr=0;t.rv=0;}actualTouched(t.m);}}}st.pendingRule=null;closePanel();save();go();}
 function v14DismissRule(encoded){const k=decodeURIComponent(encoded);S.ruleDismissals=S.ruleDismissals||{};S.ruleDismissals[k]=timestampNow();st.pendingRule=null;closePanel();save();go();}
+// V16 review-only integrity and account reconciliation. Never auto-create balancing entries.
+function v16IntegrityIssues(){
+ const issues=[],add=(code,detail,severity='review')=>issues.push({code,detail,severity});
+ const byPid=new Map(),groups=new Map();
+ for(const t of S.t||[]){
+  if(t.pid&&!t.virtualSplit&&!t.ig){const k=String(t.pid);if(byPid.has(k))add('duplicate-bank-id','Duplicate downloaded transaction '+k);else byPid.set(k,t);}
+  if(t.v16AllocationType&&t.splitGroup){if(!groups.has(t.splitGroup))groups.set(t.splitGroup,[]);groups.get(t.splitGroup).push(t);}
+  if(t.tr&&!t.dest&&!t.mirrorTransfer&&!t.ig&&!S.cm?.[t.m])add('transfer-destination','Transfer needs a destination: '+tidy(t.n),'warning');
+ }
+ for(const [group,lines] of groups){
+  const roots=lines.filter(t=>!t.virtualSplit),root=roots[0];
+  const target=root?v15Cents(root.bankAmount??root.a):null;
+  const sum=lines.reduce((n,t)=>n+(v15Cents(Math.abs(txnSigned(t)))||0),0);
+  if(roots.length!==1||target==null||sum!==target)add('split-mismatch','Split '+group+' allocates '+$2(sum/100)+' of '+(target===null?'unknown':$2(target/100)));
+  if(lines.some(t=>t.m!==root?.m))add('split-mismatch','Split '+group+' spans accounting months; review all lines.');
+  const receiptLines=lines.filter(t=>t.v16AllocationType==='reimbursement');
+  if(receiptLines.length){const ledger=(S.refundSettlements||[]).filter(x=>x.source==='v16-split'&&x.splitGroup===group);
+   if(ledger.length!==1||receiptLines.reduce((n,t)=>n+(v15Cents(Math.abs(txnSigned(t)))||0),0)!==ledger.reduce((n,x)=>n+(v15Cents(x.total)||0),0))add('linked-settlement','Reimbursement allocation and settlement ledger disagree for '+group);
+  }
+ }
+ const seen=new Set();
+ for(const settlement of S.refundSettlements||[]){
+  if(settlement.id){if(seen.has(settlement.id))add('linked-settlement','Duplicate reimbursement settlement ID: '+settlement.id);seen.add(settlement.id);}
+  if(settlement.source==='v16-split'){
+   const sum=(settlement.allocations||[]).reduce((n,a)=>n+(v15Cents(a.amount)||0),0);
+   if(sum!==(v15Cents(settlement.total)||0))add('linked-settlement','Settlement '+settlement.id+' does not equal its allocations.');
+   if(!groups.has(settlement.splitGroup)){const root=(S.t||[]).find(t=>!t.virtualSplit&&t.splitGroup===settlement.splitGroup);
+    if(!root)add('linked-settlement','Settlement '+settlement.id+' has no matching deposit split.');}
+  }
+ }
+ for(const t of reimbursementRows()){
+  const key=refundKey(t),expected=v15Cents(t.reimbursement.expected)||0,writeOff=v15Cents(t.reimbursement.writtenOff)||0;
+  const received=(S.refundSettlements||[]).reduce((n,x)=>n+(x.allocations||[]).filter(a=>a.key===key).reduce((m,a)=>m+(v15Cents(a.amount)||0),0),0);
+  const legacy=(S.t||[]).filter(x=>x.reimReceiptFor===key).reduce((n,x)=>n+(v15Cents(Math.abs(txnSigned(x)))||0),0);
+  if(received+legacy+writeOff>expected+1)add('refund-overpay','Reimbursement for '+tidy(t.n)+' exceeds the expected amount.');
+ }
+ for(const a of effectiveAccounts())if(!S.rowmap?.[a.id])add('unmapped-account',a.displayName+' has no spreadsheet mapping.','warning');
+ for(const x of (D?.dataWarnings||[]))add('formula-error',x.sheet+' '+x.month+' row '+x.row+': '+x.reason);
+ return issues;
+}
+function v16CheckpointFor(id){
+ const candidates=(S.reconcileCheckpoints||[]).filter(x=>x.accountId===id&&x.date<=dk(new Date()));
+ for(const [month,snapshot] of Object.entries(S.accountBalanceHistory||{})){
+  if(!snapshot.verifiedBreakdown)continue;
+  const date=(()=>{const n=ym(month);return n?dk(new Date(Math.floor((n+1)/12),((n+1)%12),0)):'';})();
+  for(const a of snapshot.accounts||[])if(a.id===id&&date&&date<=dk(new Date()))candidates.push({accountId:id,date,balance:a.balance,verifiedAt:snapshot.recordedAt,source:'Verified month close'});
+ }
+ return candidates.sort((a,b)=>b.date.localeCompare(a.date))[0]||null;
+}
+function v16AccountReconciliation(month=currentMonth()){
+ const today=dk(new Date());
+ return effectiveAccounts().filter(a=>S.rowmap?.[a.id]).map(a=>{
+  const cp=v16CheckpointFor(a.id),value=Number(a.reported??a.effective),plaid=a.source==='plaid',type=accountKind(a);
+  const statusBase={id:a.id,name:a.displayName,source:a.source,checkpoint:cp,status:'insufficient',diff:null,expected:null,current:Number.isFinite(value)?value:null,note:''};
+  if(month!==currentMonth())return {...statusBase,note:'Historical period: verify the account snapshot at month-end, not today’s live balance.'};
+  if(!cp)return {...statusBase,note:'No verified starting balance. Save a reconciliation checkpoint.'};
+  if(!plaid)return {...statusBase,note:'Manual account: historical cash movement may be incomplete; verify against account activity.'};
+  if(!Number.isFinite(value)||!Number.isFinite(+cp.balance))return {...statusBase,note:'A current balance is unavailable.'};
+  if(['Investments','Other Assets','Debt'].includes(type))return {...statusBase,note:'Market value, valuation or liability movements require separate verification.'};
+  if(a.override)return {...statusBase,note:'A manual Plaid balance override is active. Verify the bank-reported amount.'};
+  if(a.status==='stale'||!a.updated||!Number.isFinite(Date.parse(a.updated))||Date.now()-Date.parse(a.updated)>48*3600000)return {...statusBase,note:'Bank-reported balance is stale or has no reliable timestamp.'};
+  const cutoff=String(a.updated).slice(0,10);if(cutoff<cp.date)return {...statusBase,note:'The bank balance predates the starting checkpoint.'};
+  const entries=(S.t||[]).filter(t=>t.aid===a.id&&!t.virtualSplit&&!t.ig&&!t.pending&&t.pid&&String(t.bankDate||t.d).slice(0,10)>cp.date&&String(t.bankDate||t.d).slice(0,10)<=cutoff);
+  const sum=entries.reduce((n,t)=>n+(v15Cents(Math.abs(t.signed??t.a))||0)*(Number(t.signed)>=0?1:-1),0);
+  const factor=type==='Credit Cards'?1:-1;
+  const expected=(Math.round(Number(cp.balance)*100)+factor*sum)/100,diff=Math.round((value-expected)*100)/100;
+  if(Math.abs(diff)>.015)return {...statusBase,expected,diff,status:'review',note:'Bank balance differs from posted transaction activity. Review missing, delayed or duplicated transactions.'};
+  const coverage=S.reconcileCoverage?.[a.id],verified=coverage?.checkpointDate===cp.date&&coverage?.through>=cutoff;
+  return {...statusBase,expected,diff,status:verified?'reconciled':'insufficient',note:verified?'Balance and verified transaction coverage agree.':'Balances tie, but full transaction coverage has not been verified.',cutoff};
+ });
+}
+function v16CheckpointPanel(){const options=effectiveAccounts().filter(a=>S.rowmap?.[a.id]);if(!options.length)return alert('Map an account before creating a checkpoint.');
+ openPanel('Verify account checkpoint',`<p class="mu">Save a verified balance as of a specific date. This records a baseline only; it does not change current balances or spreadsheet formulas.</p><div class="field"><label>Account</label><select id="v16CpId">${options.map(a=>`<option value="${escAttr(a.id)}">${escHtml(a.displayName)}</option>`).join('')}</select></div><div class="picker-grid"><div class="field"><label>As-of date</label><input id="v16CpDate" type="date" max="${dk(new Date())}" value="${dk(new Date())}"></div><div class="field"><label>Verified ending balance</label><input id="v16CpBalance" type="number" step="0.01" placeholder="0.00"></div></div><label class="checkrow"><input type="checkbox" id="v16CpConfirm"><span>I verified this balance against the account as of the date shown.</span></label><button class="p" style="width:100%" onclick="v16SaveCheckpoint()">Save checkpoint</button>`);
+}
+function v16SaveCheckpoint(){const id=document.getElementById('v16CpId')?.value,date=document.getElementById('v16CpDate')?.value,raw=document.getElementById('v16CpBalance')?.value,account=effectiveAccounts().find(a=>a.id===id),val=Number(raw);
+ if(!account||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date||'')||date>dk(new Date())||raw===''||!Number.isFinite(val)||v15Cents(Math.abs(val))==null)return alert('Enter a verified date and amount in cents.');
+ if(S.cm?.[mk(date)])return alert('A closed-month checkpoint can only be recorded through the verified month-end close process.');
+ if(!document.getElementById('v16CpConfirm')?.checked)return alert('Confirm the balance was verified against the account.');
+ if(!confirm('Save '+account.displayName+' balance '+$2(val)+' as of '+date+'? This is a historical checkpoint only, not a balance correction.'))return;
+ S.reconcileCheckpoints=S.reconcileCheckpoints||[];S.reconcileCheckpoints=S.reconcileCheckpoints.filter(x=>!(x.accountId===id&&x.date===date));S.reconcileCheckpoints.push({accountId:id,date,balance:val,verifiedAt:timestampNow(),source:'Manual verification'});S.reconcileCoverage=S.reconcileCoverage||{};delete S.reconcileCoverage[id];closePanel();save();go();
+}
+function v16VerifyCoverage(encoded){const id=decodeURIComponent(encoded),entry=v16AccountReconciliation().find(x=>x.id===id);
+ if(!entry||!entry.checkpoint||entry.diff==null||Math.abs(entry.diff)>.015||!entry.cutoff)return;
+ if(!confirm('I reviewed all posted transactions for '+entry.name+' from '+entry.checkpoint.date+' through '+entry.cutoff+'. Verify coverage? No transactions or balances will change.'))return;
+ S.reconcileCoverage=S.reconcileCoverage||{};S.reconcileCoverage[id]={checkpointDate:entry.checkpoint.date,through:entry.cutoff,verifiedAt:timestampNow()};save();go();
+}
+function v16ReviewDifference(encoded){const id=decodeURIComponent(encoded),record=v16AccountReconciliation().find(x=>x.id===id);if(!record||record.status!=='review')return;
+ const body=`<p class="mu">The downloaded activity does not yet explain the difference. Review transactions, pending/posting delays and whether the bank balance is from the same date. The Budg will not add a balancing transaction or change your balance automatically.</p><div class="row"><span>Starting checkpoint</span><b>${record.checkpoint?$2(record.checkpoint.balance):'—'}</b></div><div class="row"><span>Calculated balance</span><b>${record.expected!=null?$2(record.expected):'—'}</b></div><div class="row"><span>Reported balance</span><b>${record.current!=null?$2(record.current):'—'}</b></div><div class="row"><span>Difference</span><b>${record.diff!=null?$2(record.diff):'—'}</b></div><p class="mu">Any correction must be made explicitly in the appropriate transaction editor or account settings.</p><div class="g3"><button class="p" onclick="closePanel();st.t='Txns';st.fa='all';go()">Review transactions</button><button onclick="editAccount('${encodeURIComponent(id)}')">Edit account</button><button onclick="closePanel()">Close</button></div>`;
+ openPanel('Review '+record.name+' discrepancy',body);
+}
+function v16ReconciliationPanel(month=currentMonth(),compact=false){
+ const accounts=v16AccountReconciliation(month),issues=v16IntegrityIssues(),critical=issues.filter(x=>x.severity!=='warning');
+ const summary=accounts.reduce((z,x)=>(z[x.status]=(z[x.status]||0)+1,z),{reconciled:0,review:0,insufficient:0});
+ const header=`<div class="row"><span><b>Account reconciliation</b><br><small class="mu">${summary.reconciled} verified · ${summary.review} discrepancies · ${summary.insufficient} insufficient data</small></span>${!compact?'<button class="smallbtn" onclick="v16CheckpointPanel()">+ Checkpoint</button>':''}</div>`;
+ const cards=accounts.map(x=>`<div class="v16-rec-row"><div><b>${escHtml(x.name)}</b><div class="v16-rec-detail">${escHtml(x.checkpoint?'From '+x.checkpoint.date:'Baseline needed')}${x.expected!=null?' · Expected '+$2(x.expected)+' · Reported '+$2(x.current):''}</div><div class="v16-rec-detail">${escHtml(x.note)}</div>${!compact&&x.status==='insufficient'&&x.diff===0&&x.cutoff?`<button class="smallbtn" onclick="v16VerifyCoverage('${encodeURIComponent(x.id)}')">Verify coverage</button>`:''}${!compact&&x.status==='review'?`<button class="smallbtn" onclick="v16ReviewDifference('${encodeURIComponent(x.id)}')">Review discrepancy</button>`:''}</div><div style="text-align:right"><span class="v16-rec-tag ${x.status==='reconciled'?'good':x.status==='review'?'warn':'maybe'}">${x.status==='reconciled'?'Reconciled':x.status==='review'?'Needs review':'Insufficient data'}</span>${x.diff!=null?`<div class="v16-rec-detail">Difference ${$2(x.diff)}</div>`:''}</div></div>`).join('');
+ const details=issues.length?`<details class="v16-issues"><summary>Integrity checks · ${critical.length} issue${critical.length===1?'':'s'}${issues.length!==critical.length?' · '+(issues.length-critical.length)+' advisory':''}</summary>${issues.slice(0,45).map(x=>`<div class="v16-issue"><b>${escHtml(x.severity==='warning'?'Review':'Attention')}</b> · ${escHtml(x.detail)}</div>`).join('')}${issues.length>45?`<p class="mu">+${issues.length-45} more issues. Review before closing.</p>`:''}</details>`:'<p class="mu">No integrity violations detected in the loaded data.</p>';
+ return header+(cards||'<p class="mu">No mapped accounts yet.</p>')+details+'<p class="mu">Checks run on loaded data. Suggestions never alter balances or transactions. Verify full bank activity and statement dates before marking an account reconciled.</p>';
+}
+
 // Spreadsheet-native Budget editing. Drafts never affect forecast or sync until Save.
 function v14BudgetMonths(){const first=2026*12,until=(new Date().getFullYear()+1)*12+11;return Array.from({length:until-first+1},(_,i)=>fromYm(first+i));}
 function v14BudgetChangeCount(){return Object.keys(st.v14BudgetEdits||{}).reduce((n,m)=>n+Object.keys(st.v14BudgetEdits[m]).length,0);}
@@ -1769,7 +1949,7 @@ function v14ProjectedCash(m){if(m!==currentMonth()||S.cm?.[m])return null;const 
 function dash(){const root=document.createElement('div');root.innerHTML=v13Dash();const cash=root.querySelector('.tiles>.card:last-child');const value=v14ProjectedCash(st.m);if(cash&&value!=null){cash.insertAdjacentHTML('beforeend',`<div class="tile-small" style="margin-top:9px;border-top:1px solid var(--ln);padding-top:7px">Budget-based month-end <b style="color:${value<0?'var(--red)':'var(--grn)'}">${$(value)}</b></div>`);}if(st.m!==currentMonth()){const accountCard=[...root.querySelectorAll('.card')].find(e=>e.textContent.includes('Accounts & Balances'));if(accountCard)accountCard.outerHTML=v14AccountHistoryCard(st.m);}return root.innerHTML;}
 // Keep sync status errors visible in Settings with formula/mapping warnings.
 function v14HealthCard(){const invalid=D?.dataWarnings||[],unmapped=(D?.budgetFormulaCells?Object.values(D.budgetFormulaCells).reduce((n,map)=>n+Object.values(map).filter(v=>v.formula&&!v.mapped).length,0):null),pending=S.t.filter(t=>t.pending&&!t.manuallyConfirmed).length,review=S.t.filter(t=>t.rv&&!t.ig).length;
- return `<div class="card"><b>Sync &amp; Data Health</b><div class="mu">The Budg · V15.0</div><div class="row"><span>Current sync</span><b>${escHtml(SYNC_TEXT)}</b></div><div class="row"><span>Unreviewed transactions</span><b>${review}</b></div><div class="row"><span>Unconfirmed pending</span><b>${pending}</b></div><div class="row"><span>Spreadsheet formula errors</span><b style="color:${invalid.length?'var(--red)':'var(--grn)'}">${invalid.length}</b></div><div class="row"><span>Protected formula inputs</span><b>${unmapped==null?'Not checked':unmapped}</b></div>${(D.budgetMappingWarnings||[]).map(x=>`<div class="warn r">${escHtml(x)}</div>`).join('')}<div class="review-actions"><button class="smallbtn p" onclick="boot(true)">↻ Read spreadsheet</button><button class="smallbtn" onclick="push()">Retry save</button></div></div>`;}
+ return `<div class="card"><b>Sync &amp; Data Health</b><div class="mu">The Budg · V16.0</div><div class="row"><span>Current sync</span><b>${escHtml(SYNC_TEXT)}</b></div><div class="row"><span>Unreviewed transactions</span><b>${review}</b></div><div class="row"><span>Unconfirmed pending</span><b>${pending}</b></div><div class="row"><span>Spreadsheet formula errors</span><b style="color:${invalid.length?'var(--red)':'var(--grn)'}">${invalid.length}</b></div><div class="row"><span>Financial integrity alerts</span><b>${v16IntegrityIssues().filter(x=>x.severity!=='warning').length}</b></div><div class="row"><span>Protected formula inputs</span><b>${unmapped==null?'Not checked':unmapped}</b></div>${(D.budgetMappingWarnings||[]).map(x=>`<div class="warn r">${escHtml(x)}</div>`).join('')}<div class="review-actions"><button class="smallbtn p" onclick="boot(true)">↻ Read spreadsheet</button><button class="smallbtn" onclick="push()">Retry save</button></div></div>`;}
 function settings(){return v14HealthCard()+v13Settings();}
 // Browsers with previously closed historical months should use their verified snapshots.
 function v14AccountHistoryFor(m){return (S.accountBalanceHistory||{})[m]||null;}
