@@ -1,5 +1,5 @@
-// The Budg V18 — network-first for live financial data; safe offline shell fallback.
-const CACHE='the-budg-v18-20261204';
+// The Budg V19 — network-first for live financial data; safe offline shell fallback.
+const CACHE='the-budg-v19-20261204';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
