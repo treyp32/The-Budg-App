@@ -1,6 +1,6 @@
-// The Budg V19 — network-first for live financial data; safe offline shell fallback.
-const CACHE='the-budg-v19-20261204';
-const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png'];
+// The Budg V20 — network-first for live financial data; safe offline shell fallback.
+const CACHE='the-budg-v20-20261216';
+const SHELL=["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "ember.webp", "ribbon.webp", "steel-fog.webp", "silk.webp", "liquid.webp", "horizon.webp", "noise.webp"];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  await Promise.all(SHELL.map(async path=>{try{const response=await fetch(path,{cache:'no-store'});if(response.ok)await cache.put(path,response);}catch(_){/* optional assets */}}));
